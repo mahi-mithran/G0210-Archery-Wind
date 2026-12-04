@@ -1,0 +1,13 @@
+{
+  "name": "archery-wind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "[G0210] Archery Wind - a 2D browser archery game (vanilla JS, ES modules).",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "check": "node tests/check.js",
+    "test": "node tests/check.js && node tests/flow.test.js"
+  },
+  "license": "MIT"
+}

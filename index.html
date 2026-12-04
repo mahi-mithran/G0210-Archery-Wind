@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Archery Wind: set angle and power, read the wind, hit the bullseye.">
+  <title>[G0210] Archery Wind</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud" aria-label="Game status">
+      <div class="stat"><span class="label">Level</span><span class="value" id="hudLevel">1 / 6</span></div>
+      <div class="stat"><span class="label">Score</span><span class="value" id="hudScore">0 / 40</span></div>
+      <div class="stat"><span class="label">Arrows</span><span class="value" id="hudArrows">8</span></div>
+      <div class="stat"><span class="label">Wind</span><span class="value" id="hudWind">Calm</span></div>
+      <div class="stat hide-small"><span class="label">Total</span><span class="value" id="hudTotal">0</span></div>
+      <button id="pauseBtn" class="icon-btn" data-action="pause" aria-label="Pause" title="Pause (Esc)" disabled>&#10074;&#10074;</button>
+    </header>
+
+    <main id="stage">
+      <canvas id="game" width="960" height="540" aria-label="Archery Wind game area"></canvas>
+
+      <section class="overlay" id="menu">
+        <div class="card">
+          <h1>Archery <span>Wind</span></h1>
+          <p class="tag">Set your angle and power, read the wind, hit the bullseye.</p>
+          <button class="btn primary" data-action="start" id="startBtn">Start</button>
+          <dl class="controls">
+            <dt>Up / Down</dt><dd>Aim angle</dd>
+            <dt>Left / Right</dt><dd>Draw power</dd>
+            <dt>Hold Space</dt><dd>Charge, release to shoot</dd>
+            <dt>Drag / touch</dt><dd>Pull back from anywhere, release to shoot</dd>
+            <dt>Shift</dt><dd>Fine adjust</dd>
+            <dt>Esc or P</dt><dd>Pause</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="overlay" id="pause" hidden>
+        <div class="card">
+          <h2>Paused</h2>
+          <button class="btn primary" data-action="resume" id="resumeBtn">Resume</button>
+          <button class="btn" data-action="restart">Restart level</button>
+          <button class="btn ghost" data-action="menu">Main menu</button>
+        </div>
+      </section>
+
+      <section class="overlay" id="levelComplete" hidden>
+        <div class="card">
+          <h2>Level complete!</h2>
+          <p id="lcStats"></p>
+          <p class="muted" id="lcCountdown"></p>
+          <button class="btn primary" data-action="next">Continue</button>
+        </div>
+      </section>
+
+      <section class="overlay" id="gameOver" hidden>
+        <div class="card">
+          <h2>Game over</h2>
+          <p id="goReason"></p>
+          <button class="btn primary" data-action="restart">Retry level</button>
+          <button class="btn ghost" data-action="menu">Main menu</button>
+        </div>
+      </section>
+
+      <section class="overlay clear" id="victory" hidden>
+        <div class="card">
+          <h2>Victory!</h2>
+          <p>You mastered the wind in every level.</p>
+          <p class="big" id="vicScore"></p>
+          <button class="btn primary" data-action="again">Play again</button>
+          <button class="btn ghost" data-action="menu">Main menu</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
