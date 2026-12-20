@@ -12,7 +12,7 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 - **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
 - **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
 
-## Feature Checklist (17 / 25 Completed)
+## Feature Checklist (18 / 25 Completed)
 
 | # | Feature | Status | Commit | Tests | Pushed |
 |---|---|---|---|---|---|
@@ -32,8 +32,8 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 | 14 | Persisted game settings panel | Done | `12ad53a` | PASS (static/flow/smoke) | Yes |
 | 15 | Round shot-history pips bar in HUD | Done | `437add1` | PASS (static/flow/smoke) | Yes |
 | 16 | Shooting statistics and streak tracking | Done | `a8dbdfa` | PASS (static/flow/smoke) | Yes |
-| 17 | Level-complete auto-advance pause and pause stats | Done | pending | PASS (static/flow/smoke) | pending |
-| 18 | Restart confirmation guard on active progress | Pending | — | — | — |
+| 17 | Level-complete auto-advance pause and pause stats | Done | `3bb7f4b` | PASS (static/flow/smoke) | Yes |
+| 18 | Restart confirmation guard on active progress | Done | pending | PASS (static/flow/smoke) | pending |
 | 19 | Enhanced main menu with bests and level overview | Pending | — | — | — |
 | 20 | Enhanced victory rank and game-over proximity feedback | Pending | — | — | — |
 | 21 | Subtle bullseye impact screen shake | Pending | — | — | — |

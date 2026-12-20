@@ -53,6 +53,7 @@ function createUI() {
       else if (scene === 'menu' && $('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
       const focusEl = scene === 'menu' ? $('startBtn') : scene === 'paused' ? $('resumeBtn') : null;
       if (focusEl) focusEl.focus({ preventScroll: true });
+      if (typeof resetRestartConfirm === 'function') resetRestartConfirm();
     },
     countdown(n) { setText('countdown', $('lcCountdown'), `Next level in ${n}s`); },
     update(h) {
@@ -136,11 +137,35 @@ input.attach(window, canvas, {
   mute: () => toggleMute(),
 });
 
+let restartArmed = false;
+let restartConfirmTimer = 0;
+const pauseRestartBtn = $('pauseRestartBtn');
+function resetRestartConfirm() {
+  restartArmed = false;
+  if (restartConfirmTimer) { clearTimeout(restartConfirmTimer); restartConfirmTimer = 0; }
+  if (pauseRestartBtn) {
+    pauseRestartBtn.textContent = 'Restart level';
+    pauseRestartBtn.classList.remove('danger');
+  }
+}
+function handleRestartClick(btn) {
+  const needsConfirm = btn && btn.id === 'pauseRestartBtn' && game.scene === 'paused' && game.shots > 0 && game.levelScore > 0;
+  if (needsConfirm && !restartArmed) {
+    restartArmed = true;
+    pauseRestartBtn.textContent = 'Confirm restart?';
+    pauseRestartBtn.classList.add('danger');
+    restartConfirmTimer = setTimeout(resetRestartConfirm, 3500);
+    return;
+  }
+  resetRestartConfirm();
+  game.restartLevel();
+}
+
 const actions = {
   start: () => { sound.unlock(); game.startGame(); },
   pause: () => game.togglePause(),
   resume: () => game.togglePause(),
-  restart: () => game.restartLevel(),
+  restart: (btn) => handleRestartClick(btn),
   menu: () => game.toMenu(),
   next: () => game.continueGame(),
   holdNext: () => {
@@ -159,7 +184,7 @@ document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn || btn.disabled) return;
   btn.blur(); // so Space keeps charging the bow instead of re-clicking the button
-  actions[btn.dataset.action]?.();
+  actions[btn.dataset.action]?.(btn);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); });
 
