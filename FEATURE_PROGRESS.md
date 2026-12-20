@@ -12,7 +12,7 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 - **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
 - **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
 
-## Feature Checklist (14 / 25 Completed)
+## Feature Checklist (15 / 25 Completed)
 
 | # | Feature | Status | Commit | Tests | Pushed |
 |---|---|---|---|---|---|
@@ -29,8 +29,8 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 | 11 | Fine-aim indicator and bow angle arc ticks | Done | `ffc10ad` | PASS (static/flow/smoke) | Yes |
 | 12 | Procedural Web Audio SFX and mute control | Done | `bbd3103` | PASS (static/flow/smoke) | Yes |
 | 13 | Persistent high score and per-level bests | Done | `a20b265` | PASS (static/flow/smoke) | Yes |
-| 14 | Persisted game settings panel | Done | pending | PASS (static/flow/smoke) | pending |
-| 15 | Round shot-history pips bar in HUD | Pending | — | — | — |
+| 14 | Persisted game settings panel | Done | `12ad53a` | PASS (static/flow/smoke) | Yes |
+| 15 | Round shot-history pips bar in HUD | Done | pending | PASS (static/flow/smoke) | pending |
 | 16 | Shooting statistics and streak tracking | Pending | — | — | — |
 | 17 | Level-complete auto-advance pause and pause stats | Pending | — | — | — |
 | 18 | Restart confirmation guard on active progress | Pending | — | — | — |

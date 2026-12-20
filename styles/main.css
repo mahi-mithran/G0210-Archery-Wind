@@ -18,6 +18,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 .icon-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
 .icon-btn:disabled { opacity: .35; cursor: default; }
 
+.pips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; min-height: 6px; }
+.pip { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.pip.rem { background: rgba(255, 255, 255, .42); }
+.pip.bull { background: #ffd23f; box-shadow: 0 0 4px rgba(255, 210, 63, .8); }
+.pip.hit { background: #5be37d; }
+.pip.outer { background: #4da3ff; }
+.pip.miss { background: #ff5d6c; }
+
 #stage { position: relative; width: min(100%, calc((100dvh - 70px) * 16 / 9)); aspect-ratio: 16 / 9;
   border-radius: 14px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); background: #000; }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair;

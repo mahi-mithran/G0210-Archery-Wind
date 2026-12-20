@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 function createUI() {
   const overlays = { menu: $('menu'), paused: $('pause'), levelComplete: $('levelComplete'), gameOver: $('gameOver'), victory: $('victory') };
-  const hud = { level: $('hudLevel'), score: $('hudScore'), arrows: $('hudArrows'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
+  const hud = { level: $('hudLevel'), score: $('hudScore'), arrows: $('hudArrows'), pips: $('hudPips'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
   const pauseBtn = $('pauseBtn');
   const cache = {};
   const setText = (key, el, text) => { if (cache[key] !== text) { cache[key] = text; el.textContent = text; } };
@@ -31,6 +31,24 @@ function createUI() {
       setText('level', hud.level, h.level); setText('score', hud.score, `${h.score} / ${h.target}`);
       setText('arrows', hud.arrows, String(h.arrows)); setText('wind', hud.wind, h.wind); setText('total', hud.total, String(h.total));
       if (hud.best) setText('best', hud.best, String(h.highScore ?? 0));
+      if (hud.pips && h.totalArrows) {
+        const hist = h.shotHistory || [];
+        const sig = `${h.totalArrows}:${h.arrows}:${hist.map((s) => `${s.ring}${s.bonus ? 'b' : ''}`).join(',')}`;
+        if (cache.pips !== sig) {
+          cache.pips = sig;
+          hud.pips.replaceChildren();
+          for (let i = 0; i < h.totalArrows; i++) {
+            const dot = document.createElement('span');
+            if (i < hist.length) {
+              const s = hist[i];
+              dot.className = s.ring < 0 ? 'pip miss' : (s.ring === 0 || s.bonus ? 'pip bull' : (s.ring <= 2 ? 'pip hit' : 'pip outer'));
+            } else {
+              dot.className = 'pip rem';
+            }
+            hud.pips.appendChild(dot);
+          }
+        }
+      }
     },
   };
 }

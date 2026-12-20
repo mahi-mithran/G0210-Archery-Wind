@@ -92,6 +92,7 @@ export class Game {
     this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
     this.ripples = [];
     this.lastShot = null; this._curShot = null;
+    this.shotHistory = [];
     if (this.showGhost === undefined) this.showGhost = true;
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false; this.dragLine = null;
@@ -215,6 +216,7 @@ export class Game {
 
   _onHit(hit, a) {
     this.levelScore += hit.points; this.totalScore += hit.points; this.hits++;
+    this.shotHistory.push({ ring: hit.ring, points: hit.points, bonus: !!hit.target.bonus });
     this.stuck.push({ target: hit.target.id, oy: hit.y - hit.target.y, x: hit.x, y: hit.y, angle: a.angle });
     const sh = this.targetShakes[hit.target.id];
     if (sh) { sh.amp = hit.ring === 0 ? 1 : 0.55 + (4 - hit.ring) * 0.08; sh.t = 0; }
@@ -232,6 +234,7 @@ export class Game {
     this._afterShot();
   }
   _onMiss(a, ground) {
+    this.shotHistory.push({ ring: -1, points: 0, bonus: false });
     this.stuck.push({ target: -1, x: a.x, y: Math.min(a.y, WORLD.GROUND_Y), angle: a.angle });
     if (a.x > -20 && a.x < WORLD.W + 20) {
       this.floatText(clamp(a.x, 60, WORLD.W - 60), ground ? WORLD.GROUND_Y - 30 : 120, 'Miss', '#ff8a8a', 26);
@@ -349,7 +352,8 @@ export class Game {
     return {
       scene: this.scene, level: `${this.levelIndex + 1} / ${LEVEL_COUNT}`, name: this.level.name,
       score: this.levelScore, target: this.level.targetScore, total: this.totalScore,
-      arrows: this.arrowsLeft, wind: windLabel(this.wind.speed), highScore: this.highScore,
+      arrows: this.arrowsLeft, totalArrows: this.level.arrows, shotHistory: this.shotHistory,
+      wind: windLabel(this.wind.speed), highScore: this.highScore,
     };
   }
   _guidePath() {
