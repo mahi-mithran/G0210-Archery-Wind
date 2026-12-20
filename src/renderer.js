@@ -402,6 +402,18 @@ function windPanel(c, v) {
     c.fillRect(mid + off - 0.5, by, 1, bh);
     c.fillRect(mid - off - 0.5, by, 1, bh);
   }
+  // Mid-flight gust target marker
+  if (v.windMode === 'gust') {
+    const gt = v.windTarget !== undefined ? v.windTarget : s;
+    if (Math.abs(gt - s) > 0.35) {
+      const gx = clamp(mid + (gt / WIND_MAX) * (bw / 2), bx + 2, bx + bw - 2);
+      c.fillStyle = '#ffd166';
+      c.fillRect(gx - 1.5, by - 3, 3, bh + 6);
+    }
+    const pulse = v.windFlash > 0.1 ? '#ffd166' : 'rgba(255,209,102,.7)';
+    c.fillStyle = pulse; c.font = '700 9px system-ui, sans-serif'; c.textAlign = 'right';
+    c.fillText('GUSTY', x + w - 12, y + 18);
+  }
   // Direction arrow
   const cx = x + 148, cy = y + 34;
   if (abs < 0.05) { c.fillStyle = '#9fb3c8'; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill(); return; }
