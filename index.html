@@ -45,6 +45,12 @@
           <h2>Paused</h2>
           <button class="btn primary" data-action="resume" id="resumeBtn">Resume</button>
           <button class="btn" data-action="restart">Restart level</button>
+          <div class="settings" role="group" aria-label="Game settings">
+            <label class="toggle"><input type="checkbox" id="optSound" checked><span>Sound effects</span></label>
+            <label class="toggle"><input type="checkbox" id="optGhost" checked><span>Previous-shot arc</span></label>
+            <label class="toggle"><input type="checkbox" id="optAutoNext" checked><span>Auto-advance level</span></label>
+            <label class="toggle"><input type="checkbox" id="optReducedMotion"><span>Reduced motion</span></label>
+          </div>
           <button class="btn ghost" data-action="menu">Main menu</button>
         </div>
       </section>

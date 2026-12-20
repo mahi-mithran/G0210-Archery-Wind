@@ -27,6 +27,9 @@ export class Game {
     this.scene = 'menu';
     this.totalScore = 0;
     this.highScore = this.storage?.getHighScore?.() || 0;
+    this.showGhost = true;
+    this.autoNext = true;
+    this.reducedMotion = false;
     this.particles = []; this.texts = [];
     this.clock = 0; this.windFlash = 0; this.fwTimer = 0;
     this.summary = null; this.autoTimer = 0;
@@ -103,9 +106,11 @@ export class Game {
     switch (this.scene) {
       case 'playing': this._playing(dt); break;
       case 'levelComplete':
-        this.autoTimer -= dt;
-        this.ui?.countdown?.(Math.max(0, Math.ceil(this.autoTimer)));
-        if (this.autoTimer <= 0) this.continueGame();
+        if (this.autoNext) {
+          this.autoTimer -= dt;
+          this.ui?.countdown?.(Math.max(0, Math.ceil(this.autoTimer)));
+          if (this.autoTimer <= 0) this.continueGame();
+        }
         break;
       case 'victory':
         this.fwTimer -= dt;

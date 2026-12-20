@@ -43,6 +43,25 @@ const storage = new Storage();
 const ui = createUI();
 const game = new Game({ renderer, input, ui, sound, storage });
 
+const optSound = $('optSound');
+const optGhost = $('optGhost');
+const optAutoNext = $('optAutoNext');
+const optReducedMotion = $('optReducedMotion');
+
+function applySettings() {
+  const s = storage.getSettings();
+  sound.setMuted(s.muted);
+  game.showGhost = s.showGhost;
+  game.autoNext = s.autoNext;
+  game.reducedMotion = s.reducedMotion;
+  document.body.classList.toggle('reduced-motion', s.reducedMotion);
+  if (optSound) optSound.checked = !s.muted;
+  if (optGhost) optGhost.checked = s.showGhost;
+  if (optAutoNext) optAutoNext.checked = s.autoNext;
+  if (optReducedMotion) optReducedMotion.checked = s.reducedMotion;
+  syncMuteBtn();
+}
+
 const muteBtn = $('muteBtn');
 function syncMuteBtn() {
   if (!muteBtn) return;
@@ -50,9 +69,18 @@ function syncMuteBtn() {
   muteBtn.textContent = muted ? '\u{1F507}' : '\u{1F50A}';
   muteBtn.setAttribute('aria-pressed', String(muted));
   muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  if (optSound) optSound.checked = !muted;
 }
-function toggleMute() { sound.toggleMute(); syncMuteBtn();
-if ($('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`; }
+function toggleMute() {
+  const muted = sound.toggleMute();
+  storage.setSetting('muted', muted);
+  syncMuteBtn();
+}
+
+if (optSound) optSound.addEventListener('change', () => { storage.setSetting('muted', !optSound.checked); applySettings(); });
+if (optGhost) optGhost.addEventListener('change', () => { storage.setSetting('showGhost', optGhost.checked); applySettings(); });
+if (optAutoNext) optAutoNext.addEventListener('change', () => { storage.setSetting('autoNext', optAutoNext.checked); applySettings(); });
+if (optReducedMotion) optReducedMotion.addEventListener('change', () => { storage.setSetting('reducedMotion', optReducedMotion.checked); applySettings(); });
 
 input.attach(window, canvas, {
   pause: () => game.togglePause(),
@@ -72,7 +100,7 @@ const actions = {
   again: () => { sound.unlock(); game.startGame(); },
   mute: () => toggleMute(),
 };
-syncMuteBtn();
+applySettings();
 if ($('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');

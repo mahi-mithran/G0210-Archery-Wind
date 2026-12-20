@@ -46,6 +46,13 @@ p { margin: 0; line-height: 1.4; }
 .controls dt { font-weight: 700; color: var(--accent); white-space: nowrap; }
 .controls dd { margin: 0; color: var(--muted); }
 
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; width: 100%; max-width: 340px;
+  padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line);
+  font-size: 12px; text-align: left; }
+.toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+body.reduced-motion .overlay { backdrop-filter: none; }
+
 @media (max-width: 640px) {
   .hide-small { display: none; }
   .controls { font-size: 11px; }
