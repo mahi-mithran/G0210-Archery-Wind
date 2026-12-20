@@ -15,6 +15,7 @@
       <div class="stat"><span class="label">Arrows</span><span class="value" id="hudArrows">8</span></div>
       <div class="stat"><span class="label">Wind</span><span class="value" id="hudWind">Calm</span></div>
       <div class="stat hide-small"><span class="label">Total</span><span class="value" id="hudTotal">0</span></div>
+      <div class="stat hide-small"><span class="label">Best</span><span class="value" id="hudBest">0</span></div>
       <button id="muteBtn" class="icon-btn" data-action="mute" aria-label="Mute sound" aria-pressed="false" title="Mute / Unmute (M)">&#128266;</button>
       <button id="pauseBtn" class="icon-btn" data-action="pause" aria-label="Pause" title="Pause (Esc)" disabled>&#10074;&#10074;</button>
     </header>
@@ -26,6 +27,7 @@
         <div class="card">
           <h1>Archery <span>Wind</span></h1>
           <p class="tag">Set your angle and power, read the wind, hit the bullseye.</p>
+          <p class="muted" id="menuBest">Best score: 0</p>
           <button class="btn primary" data-action="start" id="startBtn">Start</button>
           <dl class="controls">
             <dt>Up / Down</dt><dd>Aim angle</dd>

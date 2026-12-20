@@ -16,8 +16,8 @@ const RING_COLORS = ['#ffd23f', '#ff5d6c', '#4da3ff', '#c9d1d9', '#ffffff'];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export class Game {
-  constructor({ renderer = null, input = null, ui = null, sound = null, rng = null, raf = null, caf = null } = {}) {
-    this.renderer = renderer; this.input = input; this.ui = ui; this.sound = sound;
+  constructor({ renderer = null, input = null, ui = null, sound = null, storage = null, rng = null, raf = null, caf = null } = {}) {
+    this.renderer = renderer; this.input = input; this.ui = ui; this.sound = sound; this.storage = storage;
     this.rng = rng || createRng((Math.random() * 4294967296) >>> 0);
     this.raf = raf || ((cb) => globalThis.requestAnimationFrame(cb));
     this.caf = caf || ((id) => globalThis.cancelAnimationFrame && globalThis.cancelAnimationFrame(id));
@@ -26,6 +26,7 @@ export class Game {
 
     this.scene = 'menu';
     this.totalScore = 0;
+    this.highScore = this.storage?.getHighScore?.() || 0;
     this.particles = []; this.texts = [];
     this.clock = 0; this.windFlash = 0; this.fwTimer = 0;
     this.summary = null; this.autoTimer = 0;
@@ -250,9 +251,13 @@ export class Game {
   _completeLevel() {
     const bonus = this.arrowsLeft * ARROW_BONUS;
     this.totalScore += bonus;
+    const lvBest = this.storage?.recordLevelBest?.(this.levelIndex, this.levelScore) || { best: this.levelScore, isNew: false };
+    const hiRes = this.storage?.recordHighScore?.(this.totalScore) || { best: Math.max(this.highScore, this.totalScore), isNew: this.totalScore > this.highScore };
+    this.highScore = Math.max(this.highScore, hiRes.best, this.totalScore);
     this.summary = {
       level: this.levelIndex + 1, name: this.level.name, levelScore: this.levelScore, target: this.level.targetScore,
       arrowsLeft: this.arrowsLeft, bonus, total: this.totalScore, last: this.levelIndex === LEVEL_COUNT - 1,
+      levelBest: lvBest.best, newLevelBest: lvBest.isNew, highScore: this.highScore, newBest: hiRes.isNew,
     };
     if (this.summary.last) {
       this.fwTimer = 0;
@@ -339,7 +344,7 @@ export class Game {
     return {
       scene: this.scene, level: `${this.levelIndex + 1} / ${LEVEL_COUNT}`, name: this.level.name,
       score: this.levelScore, target: this.level.targetScore, total: this.totalScore,
-      arrows: this.arrowsLeft, wind: windLabel(this.wind.speed),
+      arrows: this.arrowsLeft, wind: windLabel(this.wind.speed), highScore: this.highScore,
     };
   }
   _guidePath() {
