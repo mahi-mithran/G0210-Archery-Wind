@@ -14,8 +14,38 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     const s = Math.min(2, globalThis.devicePixelRatio || 1);
+    this.scale = s;
+    this._bgCache = new Map();
+    this._groundGrads = new Map();
     canvas.width = Math.round(W * s); canvas.height = Math.round(H * s);
     this.ctx.setTransform(s, 0, 0, s, 0, 0);
+  }
+
+  _getBackdrop(th) {
+    if (typeof document === 'undefined' || !document.createElement || !this.ctx.drawImage) return null;
+    const key = `${th.id}@${this.scale}`;
+    let off = this._bgCache.get(key);
+    if (!off) {
+      off = document.createElement('canvas');
+      off.width = Math.round(W * this.scale);
+      off.height = Math.round(H * this.scale);
+      const oc = off.getContext && off.getContext('2d');
+      if (!oc) return null;
+      oc.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+      sky(oc, th);
+      this._bgCache.set(key, off);
+    }
+    return off;
+  }
+
+  _groundGrad(th) {
+    let g = this._groundGrads.get(th.id);
+    if (!g) {
+      g = this.ctx.createLinearGradient(0, GROUND_Y, 0, H);
+      g.addColorStop(0, th.groundTop); g.addColorStop(1, th.groundBottom);
+      this._groundGrads.set(th.id, g);
+    }
+    return g;
   }
 
   draw(v) {
@@ -26,9 +56,12 @@ export class Renderer {
     const sy = sh > 0.01 ? Math.cos(v.clock * 61) * sh * 3.5 : 0;
     c.save();
     if (sx || sy) c.translate(sx, sy);
-    sky(c, v.theme);
+    const bg = this._getBackdrop(v.theme);
+    if (bg) c.drawImage(bg, 0, 0, W, H);
+    else sky(c, v.theme);
     scenery(c, v);
-    ground(c, v);
+    groundBase(c, this._groundGrad(v.theme));
+    grass(c, v);
     ambientWeather(c, v);
     windStreaks(c, v);
     pennant(c, v);
@@ -201,11 +234,12 @@ function scenery(c, v) {
   }
 }
 
-function ground(c, v) {
-  const th = v.theme, g = c.createLinearGradient(0, GROUND_Y, 0, H);
-  g.addColorStop(0, th.groundTop); g.addColorStop(1, th.groundBottom);
-  c.fillStyle = g; c.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+function groundBase(c, grad) {
+  c.fillStyle = grad; c.fillRect(0, GROUND_Y, W, H - GROUND_Y);
   c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, GROUND_Y); c.lineTo(W, GROUND_Y); c.stroke();
+}
+
+function grass(c, v) {
   const lean = clamp(v.windSpeed, -10, 10) * 0.8; // grass blades lean with the wind
   c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2;
   for (let i = 0; i < 70; i++) {
