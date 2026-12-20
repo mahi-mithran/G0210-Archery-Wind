@@ -19,6 +19,24 @@ function createUI() {
       pauseBtn.disabled = scene !== 'playing' && scene !== 'paused';
       if (scene === 'levelComplete') {
         $('lcStats').textContent = `Level ${p.level} score ${p.levelScore} / ${p.target}. Unused arrows ${p.arrowsLeft} (+${p.bonus}). Total ${p.total}.`;
+        const badges = $('lcBadges');
+        if (badges && p.stats) {
+          badges.replaceChildren();
+          const items = [
+            ['Accuracy', `${p.stats.levelAccuracy}%`, false],
+            ['Bullseyes', String(p.stats.levelBullseyes), p.stats.levelBullseyes > 0],
+            ['Best streak', `${p.stats.levelBestStreak}`, p.stats.levelBestStreak >= 3],
+            ['Level best', `${p.levelBest}${p.newLevelBest ? ' ★' : ''}`, p.newLevelBest],
+          ];
+          for (const [k, v, gold] of items) {
+            const chip = document.createElement('div');
+            chip.className = gold ? 'stat-chip gold' : 'stat-chip';
+            const ke = document.createElement('span'); ke.className = 'k'; ke.textContent = k;
+            const ve = document.createElement('span'); ve.className = 'v'; ve.textContent = v;
+            chip.append(ke, ve);
+            badges.appendChild(chip);
+          }
+        }
         cache.countdown = null; this.countdown(AUTO_NEXT_SECONDS);
       } else if (scene === 'gameOver') $('goReason').textContent = p.reason;
       else if (scene === 'victory') $('vicScore').textContent = `Final score: ${p.total}${p.newBest ? ' (New Best!)' : ` · Best: ${p.highScore}`}`;

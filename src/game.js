@@ -30,6 +30,7 @@ export class Game {
     this.showGhost = true;
     this.autoNext = true;
     this.reducedMotion = false;
+    this._resetRunStats();
     this.particles = []; this.texts = [];
     this.clock = 0; this.windFlash = 0; this.fwTimer = 0;
     this.summary = null; this.autoTimer = 0;
@@ -56,7 +57,22 @@ export class Game {
   /* ---------- scene control ---------- */
   _setScene(scene, payload) { this.scene = scene; this.ui?.showScene?.(scene, payload); }
 
-  startGame() { this.totalScore = 0; this.loadLevel(0); }
+  _resetRunStats() {
+    this.totalShots = 0; this.totalHits = 0; this.totalBullseyes = 0;
+    this.totalBonusHits = 0; this.streak = 0; this.bestStreak = 0; this.bestShot = 0;
+  }
+  getStats() {
+    const pct = (h, s) => (s > 0 ? Math.round((h / s) * 100) : 0);
+    return {
+      levelShots: this.shots, levelHits: this.hits, levelAccuracy: pct(this.hits, this.shots),
+      levelBullseyes: this.levelBullseyes, levelBestShot: this.levelBestShot, levelBestStreak: this.levelBestStreak,
+      totalShots: this.totalShots, totalHits: this.totalHits, totalAccuracy: pct(this.totalHits, this.totalShots),
+      totalBullseyes: this.totalBullseyes, totalBonusHits: this.totalBonusHits,
+      streak: this.streak, bestStreak: this.bestStreak, bestShot: this.bestShot,
+    };
+  }
+
+  startGame() { this.totalScore = 0; this._resetRunStats(); this.loadLevel(0); }
   loadLevel(i) {
     this._setupLevel(i);
     this._setScene('playing');
@@ -64,7 +80,7 @@ export class Game {
     this.floatText(WORLD.W / 2, 146, this.level.hint, '#ffe9a8', 20, 2.6);
   }
   restartLevel() { this.totalScore = this.levelStartTotal; this.loadLevel(this.levelIndex); }
-  toMenu() { this.totalScore = 0; this._setupLevel(0); this._setScene('menu'); }
+  toMenu() { this.totalScore = 0; this._resetRunStats(); this._setupLevel(0); this._setScene('menu'); }
   continueGame() {
     if (this.scene !== 'levelComplete') return;
     this.loadLevel(this.levelIndex + 1);
@@ -83,6 +99,7 @@ export class Game {
     this.arrowsLeft = this.level.arrows;
     this.levelScore = 0; this.levelStartTotal = this.totalScore;
     this.shots = 0; this.hits = 0;
+    this.levelBullseyes = 0; this.levelBestShot = 0; this.levelStreak = 0; this.levelBestStreak = 0;
     this.time = 0; updateTargets(this.targets, 0);
     this.wind = new Wind(this.level.wind, this.rng);
     this.wind.newShot(); this.wind.drain();
@@ -174,7 +191,7 @@ export class Game {
   shoot() {
     if (!this.canShoot()) return false;
     this.arrow = createArrow(this.aim.angle, this.aim.power);
-    this.arrowsLeft--; this.shots++; this.flightAcc = 0;
+    this.arrowsLeft--; this.shots++; this.totalShots++; this.flightAcc = 0;
     this.trail = [{ x: this.arrow.x, y: this.arrow.y, life: 0.55, max: 0.55 }]; this._trailStep = 0;
     this._curShot = { angle: this.aim.angle, power: this.aim.power, points: [{ x: this.arrow.x, y: this.arrow.y }] };
     this.recoil = 1; this.releasePower = this.aim.power; this.recoilTime = 0;
@@ -216,6 +233,14 @@ export class Game {
 
   _onHit(hit, a) {
     this.levelScore += hit.points; this.totalScore += hit.points; this.hits++;
+    this.totalHits++;
+    this.streak++; this.levelStreak++;
+    if (this.streak > this.bestStreak) this.bestStreak = this.streak;
+    if (this.levelStreak > this.levelBestStreak) this.levelBestStreak = this.levelStreak;
+    if (hit.points > this.bestShot) this.bestShot = hit.points;
+    if (hit.points > this.levelBestShot) this.levelBestShot = hit.points;
+    if (hit.ring === 0) { this.levelBullseyes++; this.totalBullseyes++; }
+    if (hit.target.bonus) this.totalBonusHits++;
     this.shotHistory.push({ ring: hit.ring, points: hit.points, bonus: !!hit.target.bonus });
     this.stuck.push({ target: hit.target.id, oy: hit.y - hit.target.y, x: hit.x, y: hit.y, angle: a.angle });
     const sh = this.targetShakes[hit.target.id];
@@ -223,6 +248,7 @@ export class Game {
     const color = hit.target.bonus ? '#ffd23f' : RING_COLORS[hit.ring];
     this.floatText(hit.x, hit.y - 34, `+${hit.points}`, color, hit.ring === 0 ? 40 : 30);
     this.floatText(hit.x, hit.y - 66, hit.target.bonus ? `BONUS x${hit.target.mult}!` : RING_NAMES[hit.ring], '#ffffff', 18);
+    if (this.levelStreak >= 3) this.floatText(hit.x, hit.y - 90, `${this.levelStreak} streak!`, '#7fe0ff', 15);
     this.burst(hit.x, hit.y, color, hit.ring === 0 ? 34 : 18, 220);
     if (hit.ring === 0 || hit.target.bonus) {
       this.spawnRipple(hit.x, hit.y, '#ffd23f', hit.target.r * 2.1, 0.7, 5);
@@ -234,6 +260,7 @@ export class Game {
     this._afterShot();
   }
   _onMiss(a, ground) {
+    this.streak = 0; this.levelStreak = 0;
     this.shotHistory.push({ ring: -1, points: 0, bonus: false });
     this.stuck.push({ target: -1, x: a.x, y: Math.min(a.y, WORLD.GROUND_Y), angle: a.angle });
     if (a.x > -20 && a.x < WORLD.W + 20) {
@@ -266,6 +293,7 @@ export class Game {
       level: this.levelIndex + 1, name: this.level.name, levelScore: this.levelScore, target: this.level.targetScore,
       arrowsLeft: this.arrowsLeft, bonus, total: this.totalScore, last: this.levelIndex === LEVEL_COUNT - 1,
       levelBest: lvBest.best, newLevelBest: lvBest.isNew, highScore: this.highScore, newBest: hiRes.isNew,
+      stats: this.getStats(),
     };
     if (this.summary.last) {
       this.fwTimer = 0;
@@ -277,7 +305,7 @@ export class Game {
       this._setScene('levelComplete', this.summary);
     }
   }
-  _gameOver(reason) { this.sound?.playGameOver?.(); this._setScene('gameOver', { reason, level: this.levelIndex + 1, total: this.totalScore }); }
+  _gameOver(reason) { this.sound?.playGameOver?.(); this._setScene('gameOver', { reason, level: this.levelIndex + 1, total: this.totalScore, stats: this.getStats() }); }
 
   /* ---------- feedback ---------- */
   _windEvents() {

@@ -61,6 +61,13 @@ p { margin: 0; line-height: 1.4; }
 .toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 body.reduced-motion .overlay { backdrop-filter: none; }
 
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: 100%; max-width: 340px; }
+.stat-chip { background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; }
+.stat-chip .k { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.stat-chip .v { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-chip.gold .v { color: var(--accent); }
+
 @media (max-width: 640px) {
   .hide-small { display: none; }
   .controls { font-size: 11px; }
