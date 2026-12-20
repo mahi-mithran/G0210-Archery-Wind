@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 function createUI() {
   const overlays = { menu: $('menu'), paused: $('pause'), levelComplete: $('levelComplete'), gameOver: $('gameOver'), victory: $('victory') };
-  const hud = { level: $('hudLevel'), score: $('hudScore'), arrows: $('hudArrows'), pips: $('hudPips'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
+  const hud = { level: $('hudLevel'), score: $('hudScore'), scoreBar: $('hudScoreBar'), arrows: $('hudArrows'), arrowsStat: $('hudArrowsStat'), pips: $('hudPips'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
   const pauseBtn = $('pauseBtn');
   const cache = {};
   const setText = (key, el, text) => { if (cache[key] !== text) { cache[key] = text; el.textContent = text; } };
@@ -91,6 +91,26 @@ function createUI() {
     update(h) {
       setText('level', hud.level, h.level); setText('score', hud.score, `${h.score} / ${h.target}`);
       setText('arrows', hud.arrows, String(h.arrows)); setText('wind', hud.wind, h.wind); setText('total', hud.total, String(h.total));
+      if (hud.scoreBar && h.target > 0) {
+        const pct = Math.min(100, Math.round((h.score / h.target) * 100));
+        if (cache.scorePct !== pct) {
+          cache.scorePct = pct;
+          hud.scoreBar.style.width = `${pct}%`;
+          hud.scoreBar.classList.toggle('done', pct >= 100);
+        }
+      }
+      if (hud.arrowsStat) {
+        const low = h.scene === 'playing' && h.arrows <= 2;
+        if (cache.low !== low) { cache.low = low; hud.arrowsStat.classList.toggle('low-arrows', low); }
+      }
+      if (hud.wind) {
+        const wcls = h.wind.startsWith('\u2192') ? 'tail' : (h.wind.startsWith('\u2190') ? 'head' : '');
+        if (cache.wcls !== wcls) {
+          cache.wcls = wcls;
+          hud.wind.classList.toggle('tail', wcls === 'tail');
+          hud.wind.classList.toggle('head', wcls === 'head');
+        }
+      }
       if (hud.best) setText('best', hud.best, String(h.highScore ?? 0));
       if (hud.pips && h.totalArrows) {
         const hist = h.shotHistory || [];

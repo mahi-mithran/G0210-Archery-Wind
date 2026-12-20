@@ -26,6 +26,15 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 .pip.outer { background: #4da3ff; }
 .pip.miss { background: #ff5d6c; }
 
+.score-bar { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14); margin-top: 4px; overflow: hidden; }
+.score-bar > span { display: block; height: 100%; width: 0%; background: #5be37d; border-radius: 999px; transition: width .2s ease; }
+.score-bar > span.done { background: var(--accent); }
+.stat.low-arrows { border-color: rgba(255, 93, 108, .75); background: rgba(90, 22, 34, .82); }
+.stat.low-arrows .value { color: #ff8a96; }
+#hudWind.tail { color: #7fe0ff; }
+#hudWind.head { color: #ffaa75; }
+body.reduced-motion .score-bar > span { transition: none; }
+
 #stage { position: relative; width: min(100%, calc((100dvh - 70px) * 16 / 9)); aspect-ratio: 16 / 9;
   border-radius: 14px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); background: #000; }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair;
