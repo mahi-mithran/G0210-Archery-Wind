@@ -24,6 +24,7 @@ export class Renderer {
     sky(c, v.theme);
     scenery(c, v);
     ground(c, v);
+    ambientWeather(c, v);
     windStreaks(c, v);
     pennant(c, v);
     const shakeX = (id) => {
@@ -204,6 +205,54 @@ function ground(c, v) {
     const x = hash(i + 9) * W, y = GROUND_Y + 6 + hash(i + 77) * 58, bend = lean * (0.8 + 0.4 * Math.sin(v.clock * 3 + i));
     c.beginPath(); c.moveTo(x, y); c.lineTo(x + bend, y - 12); c.stroke();
   }
+}
+
+function ambientWeather(c, v) {
+  const t = v.clock, w = v.windSpeed, id = v.theme.id;
+  c.save();
+  if (id === 'storm') {
+    const vx = w * 28, vy = 430;
+    c.strokeStyle = 'rgba(200,225,255,.32)'; c.lineWidth = 1.3; c.lineCap = 'round';
+    for (let i = 0; i < 40; i++) {
+      const x = (((hash(i * 3 + 11) * W + t * vx * (0.85 + hash(i + 7) * 0.3)) % (W + 80)) + (W + 80)) % (W + 80) - 40;
+      const y = ((hash(i * 5 + 23) * GROUND_Y + t * vy * (0.85 + hash(i + 19) * 0.3)) % GROUND_Y);
+      const dx = vx * 0.032, dy = 13;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y + dy); c.stroke();
+    }
+  } else if (id === 'mountain') {
+    c.fillStyle = 'rgba(255,255,255,.72)';
+    for (let i = 0; i < 28; i++) {
+      const sp = 28 + hash(i + 13) * 32;
+      const x = (((hash(i * 7 + 5) * W + t * w * 22 + Math.sin(t + i) * 14) % (W + 40)) + (W + 40)) % (W + 40) - 20;
+      const y = ((hash(i * 3 + 17) * GROUND_Y + t * sp) % GROUND_Y);
+      c.beginPath(); c.arc(x, y, 1.3 + hash(i + 41) * 1.4, 0, Math.PI * 2); c.fill();
+    }
+  } else if (id === 'forest') {
+    for (let i = 0; i < 16; i++) {
+      const x = (((hash(i * 11 + 3) * W + t * (w * 18 + 12) + Math.sin(t * 2 + i) * 18) % (W + 60)) + (W + 60)) % (W + 60) - 30;
+      const y = ((hash(i * 7 + 29) * GROUND_Y + t * (20 + hash(i) * 16)) % (GROUND_Y - 6));
+      c.fillStyle = i % 3 === 0 ? 'rgba(235,205,90,.65)' : 'rgba(110,195,110,.65)';
+      c.beginPath(); c.ellipse(x, y, 4, 2, Math.sin(t * 3 + i) * 0.9, 0, Math.PI * 2); c.fill();
+    }
+  } else if (id === 'dusk') {
+    for (let i = 0; i < 14; i++) {
+      const x = (((hash(i * 9 + 4) * W + Math.sin(t * 0.8 + i * 2) * 20) % W) + W) % W;
+      const y = GROUND_Y - 20 - ((hash(i * 5 + 37) * 260 + t * 14) % 260);
+      c.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(t * 2.5 + i));
+      c.fillStyle = '#ffe082';
+      c.beginPath(); c.arc(x, y, 2, 0, Math.PI * 2); c.fill();
+    }
+  } else {
+    // field / castle sunlit pollen motes
+    c.fillStyle = 'rgba(255,250,210,.55)';
+    for (let i = 0; i < 18; i++) {
+      const x = (((hash(i * 13 + 2) * W + t * (w * 12 + 8)) % (W + 40)) + (W + 40)) % (W + 40) - 20;
+      const y = 70 + hash(i * 3 + 53) * (GROUND_Y - 90) + Math.sin(t * 1.4 + i) * 12;
+      c.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(t + i * 1.7));
+      c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI * 2); c.fill();
+    }
+  }
+  c.restore();
 }
 
 function windStreaks(c, v) {
