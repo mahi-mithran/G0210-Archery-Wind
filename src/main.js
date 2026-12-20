@@ -12,6 +12,8 @@ function createUI() {
   const overlays = { menu: $('menu'), paused: $('pause'), levelComplete: $('levelComplete'), gameOver: $('gameOver'), victory: $('victory') };
   const hud = { level: $('hudLevel'), score: $('hudScore'), scoreBar: $('hudScoreBar'), arrows: $('hudArrows'), arrowsStat: $('hudArrowsStat'), pips: $('hudPips'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
   const pauseBtn = $('pauseBtn');
+  const touchHint = $('touchHint');
+  const isTouch = !!(globalThis.matchMedia?.('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0);
   const cache = {};
   const setText = (key, el, text) => { if (cache[key] !== text) { cache[key] = text; el.textContent = text; } };
   const fillChips = (el, items) => {
@@ -110,6 +112,10 @@ function createUI() {
           hud.wind.classList.toggle('tail', wcls === 'tail');
           hud.wind.classList.toggle('head', wcls === 'head');
         }
+      }
+      if (touchHint) {
+        const showHint = isTouch && h.scene === 'playing' && (h.shotHistory ? h.shotHistory.length === 0 : true) && h.arrows === h.totalArrows;
+        if (cache.touchHint !== showHint) { cache.touchHint = showHint; touchHint.hidden = !showHint; }
       }
       if (hud.best) setText('best', hud.best, String(h.highScore ?? 0));
       if (hud.pips && h.totalArrows) {
