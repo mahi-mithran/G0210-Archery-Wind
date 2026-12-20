@@ -32,6 +32,7 @@ export class Renderer {
       drawArrow(c, t ? t.x : s.x, t ? t.y + s.oy : s.y, s.angle);
     }
     if (v.guide) guide(c, v.guide);
+    if (v.arrow) drawArrowShadow(c, v.arrow);
     if (v.trail && v.trail.length > 1) drawTrail(c, v.trail);
     archer(c, v);
     if (v.arrow) drawArrow(c, v.arrow.x, v.arrow.y, v.arrow.angle);
@@ -240,6 +241,21 @@ function drawTarget(c, t, clock) {
 function guide(c, pts) {
   c.fillStyle = 'rgba(255,255,255,.85)';
   for (const p of pts) { c.beginPath(); c.arc(p.x, p.y, 2.4, 0, 7); c.fill(); }
+}
+
+function drawArrowShadow(c, a) {
+  if (a.x < -30 || a.x > W + 30) return;
+  const alt = Math.max(0, GROUND_Y - a.y);
+  const f = clamp(1 - alt / 460, 0, 1);
+  if (f <= 0.02) return;
+  const rx = Math.max(7, (24 * Math.max(0.4, Math.abs(Math.cos(a.angle)))) * (0.45 + 0.55 * f));
+  const ry = 2 + 2.8 * f;
+  c.save();
+  c.fillStyle = `rgba(0,0,0,${(0.06 + 0.24 * f).toFixed(3)})`;
+  c.beginPath();
+  c.ellipse(a.x, GROUND_Y + 5, rx, ry, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
 }
 
 function drawTrail(c, trail) {
