@@ -13,8 +13,14 @@ function createUI() {
   const hud = { level: $('hudLevel'), score: $('hudScore'), scoreBar: $('hudScoreBar'), arrows: $('hudArrows'), arrowsStat: $('hudArrowsStat'), pips: $('hudPips'), wind: $('hudWind'), total: $('hudTotal'), best: $('hudBest') };
   const pauseBtn = $('pauseBtn');
   const touchHint = $('touchHint');
+  const srAnnounce = $('srAnnounce');
   const isTouch = !!(globalThis.matchMedia?.('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0);
   const cache = {};
+  const announce = (msg) => {
+    if (!srAnnounce || !msg) return;
+    srAnnounce.textContent = '';
+    srAnnounce.textContent = msg;
+  };
   const setText = (key, el, text) => { if (cache[key] !== text) { cache[key] = text; el.textContent = text; } };
   const fillChips = (el, items) => {
     el.replaceChildren();
@@ -87,8 +93,13 @@ function createUI() {
       else if (scene === 'menu') renderMenuOverview();
       const focusEl = scene === 'menu' ? $('startBtn') : scene === 'paused' ? $('resumeBtn') : null;
       if (focusEl) focusEl.focus({ preventScroll: true });
+      if (scene === 'paused') announce('Game paused');
+      else if (scene === 'levelComplete') announce(`Level ${p.level} complete. Total score ${p.total}.`);
+      else if (scene === 'gameOver') announce(`Game over. ${p.reason}`);
+      else if (scene === 'victory') announce(`Victory! Final score ${p.total}.`);
       if (typeof resetRestartConfirm === 'function') resetRestartConfirm();
     },
+    announce,
     countdown(n) { setText('countdown', $('lcCountdown'), `Next level in ${n}s`); },
     update(h) {
       setText('level', hud.level, h.level); setText('score', hud.score, `${h.score} / ${h.target}`);
@@ -204,6 +215,7 @@ function toggleMute() {
   const muted = sound.toggleMute();
   storage.setSetting('muted', muted);
   syncMuteBtn();
+  ui.announce?.(muted ? 'Sound muted' : 'Sound unmuted');
 }
 
 if (optSound) optSound.addEventListener('change', () => { storage.setSetting('muted', !optSound.checked); applySettings(); });
@@ -217,6 +229,16 @@ input.attach(window, canvas, {
   chargeRelease: () => game.releaseCharge(),
   drag: (aim, final) => { if (!final) sound.unlock(); game.dragAim(aim, final); },
   mute: () => toggleMute(),
+  restart: () => {
+    if (game.scene === 'gameOver' || ((game.scene === 'playing' || game.scene === 'paused') && (game.shots === 0 || game.levelScore === 0))) {
+      game.restartLevel();
+    } else if (game.scene === 'playing') {
+      game.togglePause();
+      handleRestartClick(pauseRestartBtn);
+    } else if (game.scene === 'paused') {
+      handleRestartClick(pauseRestartBtn);
+    }
+  },
 });
 
 let restartArmed = false;

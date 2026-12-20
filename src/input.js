@@ -78,6 +78,10 @@ export class Input {
       if (!e.repeat && this.handlers.mute) this.handlers.mute();
       return;
     }
+    if (code === 'KeyR') {
+      if (!e.repeat && this.handlers.restart) this.handlers.restart();
+      return;
+    }
     if (code === 'Space') {
       if (onButton) return; // let a focused button handle its own activation
       e.preventDefault();

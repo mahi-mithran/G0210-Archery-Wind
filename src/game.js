@@ -79,6 +79,7 @@ export class Game {
     this._setScene('playing');
     this.floatText(WORLD.W / 2, 110, `Level ${i + 1}: ${this.level.name}`, '#ffffff', 30, 2.6);
     this.floatText(WORLD.W / 2, 146, this.level.hint, '#ffe9a8', 20, 2.6);
+    this.ui?.announce?.(`Level ${i + 1}: ${this.level.name}. ${this.level.hint}`);
   }
   restartLevel() { this.totalScore = this.levelStartTotal; this.loadLevel(this.levelIndex); }
   toMenu() { this.totalScore = 0; this._resetRunStats(); this._setupLevel(0); this._setScene('menu'); }
@@ -267,6 +268,7 @@ export class Game {
       if (!this.reducedMotion) this.screenShake = Math.max(this.screenShake, 0.18);
     }
     this.sound?.playHit?.(hit.ring, hit.target.bonus);
+    this.ui?.announce?.(`${hit.target.bonus ? 'Bonus target! ' : ''}${RING_NAMES[hit.ring]} +${hit.points} points. Score ${this.levelScore} of ${this.level.targetScore}.`);
     this._afterShot();
   }
   _onMiss(a, ground) {
@@ -278,6 +280,7 @@ export class Game {
       if (ground) this.burst(a.x, WORLD.GROUND_Y, '#b99a6b', 12, 110, 400);
     } else this.floatText(WORLD.W / 2, 120, 'Miss', '#ff8a8a', 26);
     this.sound?.playMiss?.(ground);
+    this.ui?.announce?.(`Miss. ${this.arrowsLeft} arrows remaining.`);
     this._afterShot();
   }
   _afterShot() {

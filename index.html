@@ -23,10 +23,11 @@
     <main id="stage">
       <canvas id="game" width="960" height="540" aria-label="Archery Wind game area"></canvas>
       <div class="touch-hint" id="touchHint" hidden>Drag left &amp; release to shoot</div>
+      <div id="srAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-      <section class="overlay" id="menu">
+      <section class="overlay" id="menu" role="dialog" aria-labelledby="menuTitle">
         <div class="card">
-          <h1>Archery <span>Wind</span></h1>
+          <h1 id="menuTitle">Archery <span>Wind</span></h1>
           <p class="tag">Set your angle and power, read the wind, hit the bullseye.</p>
           <p class="muted" id="menuBest">Best score: 0</p>
           <div class="level-strip" id="menuLevels" aria-label="Level overview"></div>
@@ -38,13 +39,15 @@
             <dt>Drag / touch</dt><dd>Pull back from anywhere, release to shoot</dd>
             <dt>Shift</dt><dd>Fine adjust</dd>
             <dt>Esc or P</dt><dd>Pause</dd>
+            <dt>M</dt><dd>Mute / unmute</dd>
+            <dt>R</dt><dd>Restart level</dd>
           </dl>
         </div>
       </section>
 
-      <section class="overlay" id="pause" hidden>
+      <section class="overlay" id="pause" role="dialog" aria-labelledby="pauseTitle" hidden>
         <div class="card">
-          <h2>Paused</h2>
+          <h2 id="pauseTitle">Paused</h2>
           <p class="muted" id="pauseStats"></p>
           <button class="btn primary" data-action="resume" id="resumeBtn">Resume</button>
           <button class="btn" data-action="restart" id="pauseRestartBtn">Restart level</button>
@@ -58,9 +61,9 @@
         </div>
       </section>
 
-      <section class="overlay" id="levelComplete" hidden>
+      <section class="overlay" id="levelComplete" role="dialog" aria-labelledby="lcTitle" hidden>
         <div class="card">
-          <h2>Level complete!</h2>
+          <h2 id="lcTitle">Level complete!</h2>
           <p id="lcStats"></p>
           <div class="stat-grid" id="lcBadges"></div>
           <p class="muted" id="lcCountdown"></p>
@@ -71,9 +74,9 @@
         </div>
       </section>
 
-      <section class="overlay" id="gameOver" hidden>
+      <section class="overlay" id="gameOver" role="dialog" aria-labelledby="goTitle" hidden>
         <div class="card">
-          <h2>Game over</h2>
+          <h2 id="goTitle">Game over</h2>
           <p id="goReason"></p>
           <p class="muted" id="goHint"></p>
           <div class="stat-grid" id="goBadges"></div>
@@ -82,9 +85,9 @@
         </div>
       </section>
 
-      <section class="overlay clear" id="victory" hidden>
+      <section class="overlay clear" id="victory" role="dialog" aria-labelledby="vicTitle" hidden>
         <div class="card">
-          <h2>Victory!</h2>
+          <h2 id="vicTitle">Victory!</h2>
           <p>You mastered the wind in every level.</p>
           <span class="rank-pill" id="vicRank"></span>
           <p class="big" id="vicScore"></p>
