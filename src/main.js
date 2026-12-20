@@ -14,6 +14,17 @@ function createUI() {
   const pauseBtn = $('pauseBtn');
   const cache = {};
   const setText = (key, el, text) => { if (cache[key] !== text) { cache[key] = text; el.textContent = text; } };
+  const fillChips = (el, items) => {
+    el.replaceChildren();
+    for (const [k, v, gold] of items) {
+      const chip = document.createElement('div');
+      chip.className = gold ? 'stat-chip gold' : 'stat-chip';
+      const ke = document.createElement('span'); ke.className = 'k'; ke.textContent = k;
+      const ve = document.createElement('span'); ve.className = 'v'; ve.textContent = v;
+      chip.append(ke, ve);
+      el.appendChild(chip);
+    }
+  };
   return {
     showScene(scene, p) {
       for (const [name, el] of Object.entries(overlays)) el.hidden = name !== scene;
@@ -22,21 +33,12 @@ function createUI() {
         $('lcStats').textContent = `Level ${p.level} score ${p.levelScore} / ${p.target}. Unused arrows ${p.arrowsLeft} (+${p.bonus}). Total ${p.total}.`;
         const badges = $('lcBadges');
         if (badges && p.stats) {
-          badges.replaceChildren();
-          const items = [
+          fillChips(badges, [
             ['Accuracy', `${p.stats.levelAccuracy}%`, false],
             ['Bullseyes', String(p.stats.levelBullseyes), p.stats.levelBullseyes > 0],
             ['Best streak', `${p.stats.levelBestStreak}`, p.stats.levelBestStreak >= 3],
-            ['Level best', `${p.levelBest}${p.newLevelBest ? ' ★' : ''}`, p.newLevelBest],
-          ];
-          for (const [k, v, gold] of items) {
-            const chip = document.createElement('div');
-            chip.className = gold ? 'stat-chip gold' : 'stat-chip';
-            const ke = document.createElement('span'); ke.className = 'k'; ke.textContent = k;
-            const ve = document.createElement('span'); ve.className = 'v'; ve.textContent = v;
-            chip.append(ke, ve);
-            badges.appendChild(chip);
-          }
+            ['Level best', `${p.levelBest}${p.newLevelBest ? ' \u2605' : ''}`, p.newLevelBest],
+          ]);
         }
         cache.countdown = null;
         if ($('holdNextBtn')) {
@@ -49,8 +51,37 @@ function createUI() {
         const acc = p.stats ? ` · Accuracy ${p.stats.levelAccuracy}%` : '';
         const best = p.levelBest ? ` · Best ${p.levelBest}` : '';
         $('pauseStats').textContent = `Level ${p.level}: ${p.name} · Score ${p.score}/${p.target}${acc}${best}`;
-      } else if (scene === 'gameOver') $('goReason').textContent = p.reason;
-      else if (scene === 'victory') $('vicScore').textContent = `Final score: ${p.total}${p.newBest ? ' (New Best!)' : ` · Best: ${p.highScore}`}`;
+      } else if (scene === 'gameOver') {
+        $('goReason').textContent = p.reason;
+        const hint = $('goHint');
+        if (hint) {
+          hint.textContent = p.shortBy && p.shortBy <= 12
+            ? `So close — only ${p.shortBy} points short! Watch the wind bar.`
+            : (p.shortBy ? `${p.shortBy} points short of the target score.` : '');
+        }
+        const badges = $('goBadges');
+        if (badges && p.stats) {
+          fillChips(badges, [
+            ['Accuracy', `${p.stats.levelAccuracy}%`, false],
+            ['Bullseyes', String(p.stats.levelBullseyes), p.stats.levelBullseyes > 0],
+            ['Best shot', `${p.stats.levelBestShot} pts`, false],
+            ['Best streak', String(p.stats.levelBestStreak), false],
+          ]);
+        }
+      } else if (scene === 'victory') {
+        $('vicScore').textContent = `Final score: ${p.total}${p.newBest ? ' (New Best!)' : ` · Best: ${p.highScore}`}`;
+        const rank = p.total >= 480 ? 'Master Archer' : (p.total >= 420 ? 'Gold Archer' : (p.total >= 360 ? 'Silver Archer' : 'Bronze Archer'));
+        if ($('vicRank')) $('vicRank').textContent = rank;
+        const badges = $('vicBadges');
+        if (badges && p.stats) {
+          fillChips(badges, [
+            ['Accuracy', `${p.stats.totalAccuracy}%`, p.stats.totalAccuracy >= 85],
+            ['Bullseyes', String(p.stats.totalBullseyes), p.stats.totalBullseyes >= 5],
+            ['Best streak', String(p.stats.bestStreak), p.stats.bestStreak >= 5],
+            ['Best shot', `${p.stats.bestShot} pts`, p.stats.bestShot >= 30],
+          ]);
+        }
+      }
       else if (scene === 'menu') renderMenuOverview();
       const focusEl = scene === 'menu' ? $('startBtn') : scene === 'paused' ? $('resumeBtn') : null;
       if (focusEl) focusEl.focus({ preventScroll: true });

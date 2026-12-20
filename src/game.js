@@ -313,7 +313,11 @@ export class Game {
       this._setScene('levelComplete', this.summary);
     }
   }
-  _gameOver(reason) { this.sound?.playGameOver?.(); this._setScene('gameOver', { reason, level: this.levelIndex + 1, total: this.totalScore, stats: this.getStats() }); }
+  _gameOver(reason) {
+    this.sound?.playGameOver?.();
+    const shortBy = Math.max(0, this.level.targetScore - this.levelScore);
+    this._setScene('gameOver', { reason, level: this.levelIndex + 1, shortBy, total: this.totalScore, stats: this.getStats() });
+  }
 
   /* ---------- feedback ---------- */
   _windEvents() {

@@ -74,6 +74,8 @@
         <div class="card">
           <h2>Game over</h2>
           <p id="goReason"></p>
+          <p class="muted" id="goHint"></p>
+          <div class="stat-grid" id="goBadges"></div>
           <button class="btn primary" data-action="restart">Retry level</button>
           <button class="btn ghost" data-action="menu">Main menu</button>
         </div>
@@ -83,7 +85,9 @@
         <div class="card">
           <h2>Victory!</h2>
           <p>You mastered the wind in every level.</p>
+          <span class="rank-pill" id="vicRank"></span>
           <p class="big" id="vicScore"></p>
+          <div class="stat-grid" id="vicBadges"></div>
           <button class="btn primary" data-action="again">Play again</button>
           <button class="btn ghost" data-action="menu">Main menu</button>
         </div>
