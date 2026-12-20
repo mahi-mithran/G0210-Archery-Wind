@@ -1,0 +1,47 @@
+# G0210 Archery Wind — 25-Feature Improvement Progress
+
+## Repository Info
+- **Repository:** https://github.com/mahi-mithran/G0210-Archery-Wind
+- **Branch:** `main`
+- **Baseline Commit:** `15c8df6` (`Add Archery Wind game`)
+
+## Baseline Test Results
+Node.js is not installed on PATH in this environment; tests are executed using the real Chromium browser via Playwright (running `tests/flow.test.js` directly against `src/` ES modules) plus Python static checks equivalent to `tests/check.js` and a live `index.html` DOM/keyboard/canvas smoke test.
+
+- **Static checks (`tests/check.js` equivalent):** ALL PASSED (all 8 core modules present, imports verified, HTML IDs & `data-action` handlers verified, 1 `requestAnimationFrame` site, 6 levels)
+- **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
+- **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
+
+## Feature Checklist (1 / 25 Completed)
+
+| # | Feature | Status | Commit | Tests | Pushed |
+|---|---|---|---|---|---|
+| 01 | Arrow flight trail ribbon | Done | pending | PASS (static/flow/smoke) | pending |
+| 02 | Bow release recoil and string vibration | Pending | — | — | — |
+| 03 | Arrow ground shadow during flight | Pending | — | — | — |
+| 04 | Target impact wobble animation | Pending | — | — | — |
+| 05 | Bullseye and hit shockwave ring effects | Pending | — | — | — |
+| 06 | Slingshot drag aiming reticle overlay | Pending | — | — | — |
+| 07 | Previous shot ghost arc and marker | Pending | — | — | — |
+| 08 | Wind strength meter bar and Beaufort label | Pending | — | — | — |
+| 09 | Mid-flight gust target indicator | Pending | — | — | — |
+| 10 | Ambient theme weather particles | Pending | — | — | — |
+| 11 | Fine-aim indicator and bow angle arc ticks | Pending | — | — | — |
+| 12 | Procedural Web Audio SFX and mute control | Pending | — | — | — |
+| 13 | Persistent high score and per-level bests | Pending | — | — | — |
+| 14 | Persisted game settings panel | Pending | — | — | — |
+| 15 | Round shot-history pips bar in HUD | Pending | — | — | — |
+| 16 | Shooting statistics and streak tracking | Pending | — | — | — |
+| 17 | Level-complete auto-advance pause and pause stats | Pending | — | — | — |
+| 18 | Restart confirmation guard on active progress | Pending | — | — | — |
+| 19 | Enhanced main menu with bests and level overview | Pending | — | — | — |
+| 20 | Enhanced victory rank and game-over proximity feedback | Pending | — | — | — |
+| 21 | Subtle bullseye impact screen shake | Pending | — | — | — |
+| 22 | HUD score progress bar and low-arrow/wind alerts | Pending | — | — | — |
+| 23 | Responsive mobile layout and touch hint polish | Pending | — | — | — |
+| 24 | Accessibility ARIA live announcer and keyboard shortcuts | Pending | — | — | — |
+| 25 | Offscreen static backdrop caching optimization | Pending | — | — | — |
+
+## Notes
+- Preserving existing physics (`src/arrow.js`), level data (`src/levels.js`), scoring (`src/targets.js`), single `requestAnimationFrame` loop, and 7-listener `Input.attach` contract.
+- Each feature is implemented, tested, committed individually as `feat(XX/25): description`, and pushed separately to `origin/main`.

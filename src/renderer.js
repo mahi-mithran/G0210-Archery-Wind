@@ -32,6 +32,7 @@ export class Renderer {
       drawArrow(c, t ? t.x : s.x, t ? t.y + s.oy : s.y, s.angle);
     }
     if (v.guide) guide(c, v.guide);
+    if (v.trail && v.trail.length > 1) drawTrail(c, v.trail);
     archer(c, v);
     if (v.arrow) drawArrow(c, v.arrow.x, v.arrow.y, v.arrow.angle);
     for (const p of v.particles) {
@@ -239,6 +240,24 @@ function drawTarget(c, t, clock) {
 function guide(c, pts) {
   c.fillStyle = 'rgba(255,255,255,.85)';
   for (const p of pts) { c.beginPath(); c.arc(p.x, p.y, 2.4, 0, 7); c.fill(); }
+}
+
+function drawTrail(c, trail) {
+  c.save();
+  c.lineCap = 'round';
+  for (let i = 1; i < trail.length; i++) {
+    const a = trail[i - 1], b = trail[i];
+    const ratio = i / trail.length;
+    const fade = clamp(b.life / b.max, 0, 1);
+    c.globalAlpha = fade * ratio * 0.65;
+    c.strokeStyle = ratio > 0.7 ? '#fff7d6' : '#ffffff';
+    c.lineWidth = 1 + ratio * 2.8;
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.stroke();
+  }
+  c.restore();
 }
 
 function archer(c, v) {

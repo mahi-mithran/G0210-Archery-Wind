@@ -11,6 +11,7 @@ export const ARROW_BONUS = 5;          // points per unused arrow
 export const AIM = { minAngle: 5, maxAngle: 80, minPower: 0.1, maxPower: 1, angleRate: 32, powerRate: 0.45, chargeTime: 1.3 };
 const SHOT_COOLDOWN = 0.8;
 const MAX_PARTICLES = 500;
+const MAX_TRAIL = 40;
 const RING_COLORS = ['#ffd23f', '#ff5d6c', '#4da3ff', '#c9d1d9', '#ffffff'];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -82,6 +83,7 @@ export class Game {
     this.wind = new Wind(this.level.wind, this.rng);
     this.wind.newShot(); this.wind.drain();
     this.particles.length = 0; this.texts.length = 0; this.windFlash = 0;
+    this.trail = []; this._trailStep = 0;
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false;
     this.cooldown = 0.5; this.pending = null;
@@ -156,6 +158,7 @@ export class Game {
     if (!this.canShoot()) return false;
     this.arrow = createArrow(this.aim.angle, this.aim.power);
     this.arrowsLeft--; this.shots++; this.flightAcc = 0;
+    this.trail = [{ x: this.arrow.x, y: this.arrow.y, life: 0.55, max: 0.55 }]; this._trailStep = 0;
     this.charging = false; this.dragging = false;
     this.wind.beginFlight();
     return true;
@@ -173,6 +176,10 @@ export class Game {
     this.time += h; updateTargets(this.targets, this.time);
     this.wind.update(h, true);
     stepArrow(a, this.wind.speed, h);
+    if (++this._trailStep % 2 === 0) {
+      if (this.trail.length >= MAX_TRAIL) this.trail.shift();
+      this.trail.push({ x: a.x, y: a.y, life: 0.55, max: 0.55 });
+    }
     const hit = findHit(this.targets, a);
     if (hit) return this._onHit(hit, a);
     if (a.y >= WORLD.GROUND_Y) {
@@ -268,6 +275,12 @@ export class Game {
       this.texts[w++] = t;
     }
     this.texts.length = w;
+    w = 0;
+    for (const tr of this.trail) {
+      tr.life -= dt; if (tr.life <= 0) continue;
+      this.trail[w++] = tr;
+    }
+    this.trail.length = w;
     this.windFlash = Math.max(0, this.windFlash - dt * 1.4);
   }
 
@@ -293,7 +306,7 @@ export class Game {
       aim: this.aim, charging: this.charging, dragging: this.dragging,
       ready: this.scene !== 'victory' && !this.arrow && this.arrowsLeft > 0,
       guide: this._guidePath(), windSpeed: this.wind.speed, windFlash: this.windFlash,
-      particles: this.particles, texts: this.texts,
+      particles: this.particles, texts: this.texts, trail: this.trail,
     });
   }
 
