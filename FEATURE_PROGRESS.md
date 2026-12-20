@@ -12,7 +12,7 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 - **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
 - **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
 
-## Feature Checklist (7 / 25 Completed)
+## Feature Checklist (8 / 25 Completed)
 
 | # | Feature | Status | Commit | Tests | Pushed |
 |---|---|---|---|---|---|
@@ -22,8 +22,8 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 | 04 | Target impact wobble animation | Done | `0494f89` | PASS (static/flow/smoke) | Yes |
 | 05 | Bullseye and hit shockwave ring effects | Done | `5610b62` | PASS (static/flow/smoke) | Yes |
 | 06 | Slingshot drag aiming reticle overlay | Done | `a5d1eef` | PASS (static/flow/smoke) | Yes |
-| 07 | Previous shot ghost arc and marker | Done | pending | PASS (static/flow/smoke) | pending |
-| 08 | Wind strength meter bar and Beaufort label | Pending | — | — | — |
+| 07 | Previous shot ghost arc and marker | Done | `44e2c19` | PASS (static/flow/smoke) | Yes |
+| 08 | Wind strength meter bar and Beaufort label | Done | pending | PASS (static/flow/smoke) | pending |
 | 09 | Mid-flight gust target indicator | Pending | — | — | — |
 | 10 | Ambient theme weather particles | Pending | — | — | — |
 | 11 | Fine-aim indicator and bow angle arc ticks | Pending | — | — | — |

@@ -1,7 +1,7 @@
 // Drawing only. Reads a view-model from the game and paints it on a 960x540 logical canvas.
 import { WORLD } from './arrow.js';
 import { RING_POINTS } from './targets.js';
-import { windLabel } from './wind.js';
+import { windLabel, windDescriptor, WIND_MAX } from './wind.js';
 
 const { W, H, GROUND_Y, BOW_X, BOW_Y } = WORLD;
 const RING_COLORS = ['#ffd23f', '#e63946', '#2f7fe0', '#222831', '#f4f4f4'];
@@ -376,15 +376,37 @@ function drawDragReticle(c, dl) {
 
 /* ---------- canvas HUD panels ---------- */
 function windPanel(c, v) {
-  const x = W - 214, y = 12, w = 202, h = 64, s = v.windSpeed;
-  c.fillStyle = 'rgba(10,20,40,.6)'; rrect(c, x, y, w, h, 12); c.fill();
+  const x = W - 214, y = 12, w = 202, h = 74, s = v.windSpeed;
+  c.fillStyle = 'rgba(10,20,40,.66)'; rrect(c, x, y, w, h, 12); c.fill();
   if (v.windFlash > 0) { c.strokeStyle = `rgba(255,214,102,${v.windFlash})`; c.lineWidth = 3; rrect(c, x, y, w, h, 12); c.stroke(); }
-  c.fillStyle = '#9fb3c8'; c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('WIND', x + 12, y + 18);
-  c.fillStyle = '#fff'; c.font = '800 18px system-ui, sans-serif'; c.fillText(windLabel(s).replace(/^[\u2190\u2192] /, ''), x + 12, y + 50);
-  const cx = x + 138, cy = y + 34;
-  if (Math.abs(s) < 0.05) { c.fillStyle = '#9fb3c8'; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill(); return; }
-  const dir = Math.sign(s), len = Math.min(60, 14 + Math.abs(s) * 5), x0 = cx - (dir * len) / 2, x1 = cx + (dir * len) / 2;
-  c.strokeStyle = '#7fe0ff'; c.fillStyle = '#7fe0ff'; c.lineWidth = 5; c.lineCap = 'round';
+  const desc = windDescriptor(s);
+  const abs = Math.abs(s);
+  const barColor = abs < 0.05 ? '#9fb3c8' : (s > 0 ? '#7fe0ff' : '#ff9f68');
+  c.fillStyle = '#9fb3c8'; c.font = '700 10px system-ui, sans-serif'; c.textAlign = 'left';
+  c.fillText(`WIND \u00B7 ${desc.toUpperCase()}`, x + 12, y + 18);
+  c.fillStyle = '#fff'; c.font = '800 18px system-ui, sans-serif';
+  c.fillText(windLabel(s).replace(/^[\u2190\u2192] /, ''), x + 12, y + 46);
+  // Centered bipolar strength bar (-WIND_MAX .. +WIND_MAX)
+  const bx = x + 12, by = y + 57, bw = w - 24, bh = 8, mid = bx + bw / 2;
+  c.fillStyle = 'rgba(255,255,255,.14)'; rrect(c, bx, by, bw, bh, 4); c.fill();
+  if (abs >= 0.05) {
+    const fw = Math.min(bw / 2, (abs / WIND_MAX) * (bw / 2));
+    c.fillStyle = barColor;
+    rrect(c, s > 0 ? mid : mid - fw, by, fw, bh, 3); c.fill();
+  }
+  c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(mid - 1, by - 2, 2, bh + 4);
+  // Segmented tick marks
+  c.fillStyle = 'rgba(10,20,40,.45)';
+  for (let i = 1; i <= 3; i++) {
+    const off = (bw / 2) * (i / 4);
+    c.fillRect(mid + off - 0.5, by, 1, bh);
+    c.fillRect(mid - off - 0.5, by, 1, bh);
+  }
+  // Direction arrow
+  const cx = x + 148, cy = y + 34;
+  if (abs < 0.05) { c.fillStyle = '#9fb3c8'; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill(); return; }
+  const dir = Math.sign(s), len = Math.min(60, 14 + abs * 5), x0 = cx - (dir * len) / 2, x1 = cx + (dir * len) / 2;
+  c.strokeStyle = barColor; c.fillStyle = barColor; c.lineWidth = 5; c.lineCap = 'round';
   c.beginPath(); c.moveTo(x0, cy); c.lineTo(x1 - dir * 8, cy); c.stroke();
   c.beginPath(); c.moveTo(x1, cy); c.lineTo(x1 - dir * 14, cy - 9); c.lineTo(x1 - dir * 14, cy + 9); c.closePath(); c.fill();
 }

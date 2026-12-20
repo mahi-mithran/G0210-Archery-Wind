@@ -23,6 +23,15 @@ export function windLabel(speed) {
   return `${speed > 0 ? '\u2192' : '\u2190'} ${Math.abs(speed).toFixed(1)} m/s`;
 }
 
+export function windDescriptor(speed) {
+  const a = Math.abs(speed);
+  if (a < 0.05) return 'Calm';
+  if (a < 2.5) return 'Light';
+  if (a < 5.0) return 'Breeze';
+  if (a < 8.0) return 'Strong';
+  return 'Gale';
+}
+
 export class Wind {
   constructor(cfg = { mode: 'none' }, rng) {
     this.cfg = cfg; this.rng = rng;
