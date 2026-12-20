@@ -268,19 +268,27 @@ function archer(c, v) {
   c.moveTo(bx, hipY); c.lineTo(bx, shY); c.stroke();
   c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(bx, shY - 14, 12, 0, 7); c.fill();
   c.fillStyle = '#c0392b'; c.beginPath(); c.arc(bx, shY - 18, 12, Math.PI, 0); c.fill();
-  const pull = v.charging || v.dragging || v.ready ? v.aim.power * 30 : 0;
+  const recoil = v.recoil || 0;
+  const kick = !v.ready && recoil > 0 ? recoil * (v.releasePower || 0.5) * 4 : 0;
+  const handX = BOW_X - dx * kick, handY = BOW_Y - dy * kick;
+  const pull = v.charging || v.dragging || v.ready
+    ? v.aim.power * 30
+    : (recoil > 0 ? Math.sin((v.recoilTime || 0) * 58) * recoil * (v.releasePower || 0.5) * 14 : 0);
   const nx = -dy, ny = dx; // perpendicular (n points down when aiming right)
-  const t1 = [BOW_X - nx * 40, BOW_Y - ny * 40], t2 = [BOW_X + nx * 40, BOW_Y + ny * 40];
-  const P = [BOW_X - dx * pull, BOW_Y - dy * pull];
+  const t1 = [handX - nx * 40, handY - ny * 40], t2 = [handX + nx * 40, handY + ny * 40];
+  const P = [handX - dx * pull, handY - dy * pull];
   c.strokeStyle = '#2b2d42'; c.lineWidth = 4;
-  c.beginPath(); c.moveTo(bx, shY); c.lineTo(BOW_X, BOW_Y); c.stroke();            // bow arm
+  c.beginPath(); c.moveTo(bx, shY); c.lineTo(handX, handY); c.stroke();            // bow arm
   if (v.ready) { c.beginPath(); c.moveTo(bx, shY); c.lineTo(P[0], P[1]); c.stroke(); } // string arm
+  else if (recoil > 0) { // follow-through arm drift after release
+    c.beginPath(); c.moveTo(bx, shY); c.lineTo(bx - dx * 22 * (1 - recoil * 0.4), shY - dy * 14 + 10); c.stroke();
+  }
   c.strokeStyle = '#8a5a2b'; c.lineWidth = 5;
-  c.beginPath(); c.moveTo(t1[0], t1[1]); c.quadraticCurveTo(BOW_X + dx * 26, BOW_Y + dy * 26, t2[0], t2[1]); c.stroke();
-  c.strokeStyle = '#f5f5f5'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(t1[0], t1[1]); c.quadraticCurveTo(handX + dx * (26 - kick * 0.4), handY + dy * (26 - kick * 0.4), t2[0], t2[1]); c.stroke();
+  c.strokeStyle = recoil > 0.1 && !v.ready ? '#fff7d6' : '#f5f5f5'; c.lineWidth = recoil > 0.1 && !v.ready ? 1.8 : 1.5;
   c.beginPath(); c.moveTo(t1[0], t1[1]); c.lineTo(P[0], P[1]); c.lineTo(t2[0], t2[1]); c.stroke();
   if (v.ready) {
-    const tipX = BOW_X + dx * 20, tipY = BOW_Y + dy * 20;
+    const tipX = handX + dx * 20, tipY = handY + dy * 20;
     drawArrow(c, tipX, tipY, Math.atan2(dy, dx), Math.hypot(tipX - P[0], tipY - P[1]));
   }
 }

@@ -12,12 +12,12 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 - **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
 - **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
 
-## Feature Checklist (1 / 25 Completed)
+## Feature Checklist (2 / 25 Completed)
 
 | # | Feature | Status | Commit | Tests | Pushed |
 |---|---|---|---|---|---|
-| 01 | Arrow flight trail ribbon | Done | pending | PASS (static/flow/smoke) | pending |
-| 02 | Bow release recoil and string vibration | Pending | — | — | — |
+| 01 | Arrow flight trail ribbon | Done | `e8eecf8` | PASS (static/flow/smoke) | Yes |
+| 02 | Bow release recoil and string vibration | Done | pending | PASS (static/flow/smoke) | pending |
 | 03 | Arrow ground shadow during flight | Pending | — | — | — |
 | 04 | Target impact wobble animation | Pending | — | — | — |
 | 05 | Bullseye and hit shockwave ring effects | Pending | — | — | — |

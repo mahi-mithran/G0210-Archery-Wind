@@ -84,6 +84,7 @@ export class Game {
     this.wind.newShot(); this.wind.drain();
     this.particles.length = 0; this.texts.length = 0; this.windFlash = 0;
     this.trail = []; this._trailStep = 0;
+    this.recoil = 0; this.releasePower = 0; this.recoilTime = 0;
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false;
     this.cooldown = 0.5; this.pending = null;
@@ -159,6 +160,7 @@ export class Game {
     this.arrow = createArrow(this.aim.angle, this.aim.power);
     this.arrowsLeft--; this.shots++; this.flightAcc = 0;
     this.trail = [{ x: this.arrow.x, y: this.arrow.y, life: 0.55, max: 0.55 }]; this._trailStep = 0;
+    this.recoil = 1; this.releasePower = this.aim.power; this.recoilTime = 0;
     this.charging = false; this.dragging = false;
     this.wind.beginFlight();
     return true;
@@ -281,6 +283,10 @@ export class Game {
       this.trail[w++] = tr;
     }
     this.trail.length = w;
+    if (this.recoil > 0) {
+      this.recoil = Math.max(0, this.recoil - dt * 2.2);
+      this.recoilTime += dt;
+    }
     this.windFlash = Math.max(0, this.windFlash - dt * 1.4);
   }
 
@@ -307,6 +313,7 @@ export class Game {
       ready: this.scene !== 'victory' && !this.arrow && this.arrowsLeft > 0,
       guide: this._guidePath(), windSpeed: this.wind.speed, windFlash: this.windFlash,
       particles: this.particles, texts: this.texts, trail: this.trail,
+      recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
     });
   }
 
