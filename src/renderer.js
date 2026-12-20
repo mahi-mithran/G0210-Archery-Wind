@@ -26,10 +26,15 @@ export class Renderer {
     ground(c, v);
     windStreaks(c, v);
     pennant(c, v);
-    for (const t of v.targets) drawTarget(c, t, v.clock);
+    const shakeX = (id) => {
+      const sh = v.targetShakes && v.targetShakes[id];
+      return sh && sh.amp > 0 ? Math.sin(sh.t * 50) * sh.amp * 6.5 : 0;
+    };
+    for (const t of v.targets) drawTarget(c, t, v.clock, shakeX(t.id));
     for (const s of v.stuck) {
       const t = s.target >= 0 ? v.targets[s.target] : null;
-      drawArrow(c, t ? t.x : s.x, t ? t.y + s.oy : s.y, s.angle);
+      const dx = t ? shakeX(t.id) : 0;
+      drawArrow(c, t ? t.x + dx : s.x, t ? t.y + s.oy : s.y, s.angle);
     }
     if (v.guide) guide(c, v.guide);
     if (v.arrow) drawArrowShadow(c, v.arrow);
@@ -216,25 +221,26 @@ function pennant(c, v) {
 }
 
 /* ---------- targets, archer, guide ---------- */
-function drawTarget(c, t, clock) {
-  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(t.x, GROUND_Y + 4, t.r * 0.6, 8, 0, 0, 7); c.fill();
+function drawTarget(c, t, clock, dx = 0) {
+  const tx = t.x + dx;
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(tx, GROUND_Y + 4, t.r * 0.6, 8, 0, 0, 7); c.fill();
   c.strokeStyle = '#6b4a2b'; c.lineWidth = 6; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(t.x, t.y); c.lineTo(t.x, GROUND_Y - 10);
+  c.beginPath(); c.moveTo(tx, t.y); c.lineTo(t.x, GROUND_Y - 10);
   c.moveTo(t.x, GROUND_Y - 40); c.lineTo(t.x - 28, GROUND_Y + 6); c.moveTo(t.x, GROUND_Y - 40); c.lineTo(t.x + 28, GROUND_Y + 6); c.stroke();
   if (t.bonus) {
     c.fillStyle = `rgba(255,214,64,${0.25 + 0.15 * Math.sin(clock * 6)})`;
-    c.beginPath(); c.arc(t.x, t.y, t.r + 12, 0, 7); c.fill();
+    c.beginPath(); c.arc(tx, t.y, t.r + 12, 0, 7); c.fill();
   }
-  c.fillStyle = '#8a5a2b'; c.beginPath(); c.arc(t.x, t.y, t.r + 5, 0, 7); c.fill();
+  c.fillStyle = '#8a5a2b'; c.beginPath(); c.arc(tx, t.y, t.r + 5, 0, 7); c.fill();
   const cols = t.bonus ? BONUS_COLORS : RING_COLORS;
   for (let i = 4; i >= 0; i--) {
-    c.fillStyle = cols[i]; c.beginPath(); c.arc(t.x, t.y, (t.r * (i + 1)) / 5, 0, 7); c.fill();
+    c.fillStyle = cols[i]; c.beginPath(); c.arc(tx, t.y, (t.r * (i + 1)) / 5, 0, 7); c.fill();
     c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.stroke();
   }
   if (t.bonus) {
     c.font = '800 15px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff';
     c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3;
-    c.strokeText(`BONUS x${t.mult}`, t.x, t.y - t.r - 12); c.fillText(`BONUS x${t.mult}`, t.x, t.y - t.r - 12);
+    c.strokeText(`BONUS x${t.mult}`, tx, t.y - t.r - 12); c.fillText(`BONUS x${t.mult}`, tx, t.y - t.r - 12);
   }
 }
 

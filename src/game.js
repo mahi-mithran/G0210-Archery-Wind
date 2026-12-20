@@ -85,6 +85,7 @@ export class Game {
     this.particles.length = 0; this.texts.length = 0; this.windFlash = 0;
     this.trail = []; this._trailStep = 0;
     this.recoil = 0; this.releasePower = 0; this.recoilTime = 0;
+    this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false;
     this.cooldown = 0.5; this.pending = null;
@@ -196,6 +197,8 @@ export class Game {
   _onHit(hit, a) {
     this.levelScore += hit.points; this.totalScore += hit.points; this.hits++;
     this.stuck.push({ target: hit.target.id, oy: hit.y - hit.target.y, x: hit.x, y: hit.y, angle: a.angle });
+    const sh = this.targetShakes[hit.target.id];
+    if (sh) { sh.amp = hit.ring === 0 ? 1 : 0.55 + (4 - hit.ring) * 0.08; sh.t = 0; }
     const color = hit.target.bonus ? '#ffd23f' : RING_COLORS[hit.ring];
     this.floatText(hit.x, hit.y - 34, `+${hit.points}`, color, hit.ring === 0 ? 40 : 30);
     this.floatText(hit.x, hit.y - 66, hit.target.bonus ? `BONUS x${hit.target.mult}!` : RING_NAMES[hit.ring], '#ffffff', 18);
@@ -287,6 +290,12 @@ export class Game {
       this.recoil = Math.max(0, this.recoil - dt * 2.2);
       this.recoilTime += dt;
     }
+    for (const sh of this.targetShakes) {
+      if (sh.amp > 0) {
+        sh.amp = Math.max(0, sh.amp - dt * 2.8);
+        sh.t += dt;
+      }
+    }
     this.windFlash = Math.max(0, this.windFlash - dt * 1.4);
   }
 
@@ -314,6 +323,7 @@ export class Game {
       guide: this._guidePath(), windSpeed: this.wind.speed, windFlash: this.windFlash,
       particles: this.particles, texts: this.texts, trail: this.trail,
       recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
+      targetShakes: this.targetShakes,
     });
   }
 
