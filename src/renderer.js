@@ -36,6 +36,7 @@ export class Renderer {
       const dx = t ? shakeX(t.id) : 0;
       drawArrow(c, t ? t.x + dx : s.x, t ? t.y + s.oy : s.y, s.angle);
     }
+    if (v.lastShot) drawGhostArc(c, v.lastShot);
     if (v.guide) guide(c, v.guide);
     if (v.arrow) drawArrowShadow(c, v.arrow);
     if (v.trail && v.trail.length > 1) drawTrail(c, v.trail);
@@ -255,6 +256,24 @@ function drawTarget(c, t, clock, dx = 0) {
   }
 }
 
+function drawGhostArc(c, shot) {
+  if (!shot || !shot.points || shot.points.length < 2) return;
+  c.save();
+  if (c.setLineDash) c.setLineDash([4, 6]);
+  c.strokeStyle = 'rgba(255,255,255,.35)';
+  c.lineWidth = 1.8;
+  c.beginPath();
+  c.moveTo(shot.points[0].x, shot.points[0].y);
+  for (let i = 1; i < shot.points.length; i++) c.lineTo(shot.points[i].x, shot.points[i].y);
+  c.stroke();
+  if (c.setLineDash) c.setLineDash([]);
+  const end = shot.points[shot.points.length - 1];
+  c.strokeStyle = 'rgba(255,207,74,.55)';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.arc(end.x, end.y, 4, 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+
 function guide(c, pts) {
   c.fillStyle = 'rgba(255,255,255,.85)';
   for (const p of pts) { c.beginPath(); c.arc(p.x, p.y, 2.4, 0, 7); c.fill(); }
@@ -381,4 +400,11 @@ function aimPanel(c, v) {
   const g = c.createLinearGradient(x + 100, 0, x + 214, 0); g.addColorStop(0, '#5be37d'); g.addColorStop(0.6, '#ffd23f'); g.addColorStop(1, '#ff5d6c');
   c.fillStyle = g; rrect(c, x + 100, y + 26, Math.max(10, 114 * v.aim.power), 10, 5); c.fill();
   if (v.charging) { c.strokeStyle = '#fff'; c.lineWidth = 2; rrect(c, x + 99, y + 25, 116, 12, 6); c.stroke(); }
+  if (v.lastShot) {
+    const mx = x + 100 + 114 * clamp(v.lastShot.power, 0, 1);
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(mx, y + 23); c.lineTo(mx, y + 39); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '600 10px system-ui, sans-serif'; c.textAlign = 'right';
+    c.fillText(`LAST ${v.lastShot.angle.toFixed(0)}\u00B0`, x + w - 12, y + 18);
+  }
 }

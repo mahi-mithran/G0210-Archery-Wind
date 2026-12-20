@@ -87,6 +87,8 @@ export class Game {
     this.recoil = 0; this.releasePower = 0; this.recoilTime = 0;
     this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
     this.ripples = [];
+    this.lastShot = null; this._curShot = null;
+    if (this.showGhost === undefined) this.showGhost = true;
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false; this.dragLine = null;
     this.cooldown = 0.5; this.pending = null;
@@ -167,6 +169,7 @@ export class Game {
     this.arrow = createArrow(this.aim.angle, this.aim.power);
     this.arrowsLeft--; this.shots++; this.flightAcc = 0;
     this.trail = [{ x: this.arrow.x, y: this.arrow.y, life: 0.55, max: 0.55 }]; this._trailStep = 0;
+    this._curShot = { angle: this.aim.angle, power: this.aim.power, points: [{ x: this.arrow.x, y: this.arrow.y }] };
     this.recoil = 1; this.releasePower = this.aim.power; this.recoilTime = 0;
     this.charging = false; this.dragging = false; this.dragLine = null;
     this.wind.beginFlight();
@@ -188,6 +191,9 @@ export class Game {
     if (++this._trailStep % 2 === 0) {
       if (this.trail.length >= MAX_TRAIL) this.trail.shift();
       this.trail.push({ x: a.x, y: a.y, life: 0.55, max: 0.55 });
+    }
+    if (this._curShot && this._trailStep % 4 === 0 && this._curShot.points.length < 55) {
+      this._curShot.points.push({ x: a.x, y: a.y });
     }
     const hit = findHit(this.targets, a);
     if (hit) return this._onHit(hit, a);
@@ -226,6 +232,7 @@ export class Game {
     this._afterShot();
   }
   _afterShot() {
+    if (this._curShot) { this.lastShot = this._curShot; this._curShot = null; }
     this.arrow = null; this.cooldown = SHOT_COOLDOWN;
     if (this.levelScore >= this.level.targetScore) this.pending = 'complete';
     else if (this.arrowsLeft <= 0) this.pending = 'over';
@@ -346,6 +353,7 @@ export class Game {
       particles: this.particles, texts: this.texts, trail: this.trail,
       recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
       targetShakes: this.targetShakes, ripples: this.ripples, dragLine: this.dragLine,
+      lastShot: this.showGhost && this.scene === 'playing' && !this.arrow ? this.lastShot : null,
     });
   }
 
