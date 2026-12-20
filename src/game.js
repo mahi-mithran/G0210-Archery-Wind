@@ -29,6 +29,7 @@ export class Game {
     this.highScore = this.storage?.getHighScore?.() || 0;
     this.showGhost = true;
     this.autoNext = true;
+    this.holdAutoNext = false;
     this.reducedMotion = false;
     this._resetRunStats();
     this.particles = []; this.texts = [];
@@ -83,10 +84,16 @@ export class Game {
   toMenu() { this.totalScore = 0; this._resetRunStats(); this._setupLevel(0); this._setScene('menu'); }
   continueGame() {
     if (this.scene !== 'levelComplete') return;
+    this.holdAutoNext = false;
     this.loadLevel(this.levelIndex + 1);
   }
+  toggleAutoNextHold() {
+    if (this.scene !== 'levelComplete') return false;
+    this.holdAutoNext = !this.holdAutoNext;
+    return this.holdAutoNext;
+  }
   togglePause() {
-    if (this.scene === 'playing') { this.charging = false; this.dragging = false; this.dragLine = null; this._setScene('paused'); }
+    if (this.scene === 'playing') { this.charging = false; this.dragging = false; this.dragLine = null; this._setScene('paused', { level: this.levelIndex + 1, name: this.level.name, score: this.levelScore, target: this.level.targetScore, levelBest: this.storage?.getLevelBest?.(this.levelIndex) || 0, stats: this.getStats() }); }
     else if (this.scene === 'paused') this._setScene('playing');
   }
   pause() { if (this.scene === 'playing') this.togglePause(); }
@@ -124,7 +131,7 @@ export class Game {
     switch (this.scene) {
       case 'playing': this._playing(dt); break;
       case 'levelComplete':
-        if (this.autoNext) {
+        if (this.autoNext && !this.holdAutoNext) {
           this.autoTimer -= dt;
           this.ui?.countdown?.(Math.max(0, Math.ceil(this.autoTimer)));
           if (this.autoTimer <= 0) this.continueGame();
@@ -301,6 +308,7 @@ export class Game {
       this._setScene('victory', this.summary);
     } else {
       this.autoTimer = AUTO_NEXT_SECONDS;
+      this.holdAutoNext = false;
       this.sound?.playLevelComplete?.();
       this._setScene('levelComplete', this.summary);
     }

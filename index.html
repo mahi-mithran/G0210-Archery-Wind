@@ -43,6 +43,7 @@
       <section class="overlay" id="pause" hidden>
         <div class="card">
           <h2>Paused</h2>
+          <p class="muted" id="pauseStats"></p>
           <button class="btn primary" data-action="resume" id="resumeBtn">Resume</button>
           <button class="btn" data-action="restart">Restart level</button>
           <div class="settings" role="group" aria-label="Game settings">
@@ -61,7 +62,10 @@
           <p id="lcStats"></p>
           <div class="stat-grid" id="lcBadges"></div>
           <p class="muted" id="lcCountdown"></p>
-          <button class="btn primary" data-action="next">Continue</button>
+          <div class="btn-row">
+            <button class="btn primary" data-action="next">Continue</button>
+            <button class="btn ghost small" data-action="holdNext" id="holdNextBtn">Hold</button>
+          </div>
         </div>
       </section>
 

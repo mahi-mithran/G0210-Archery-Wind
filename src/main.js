@@ -37,7 +37,17 @@ function createUI() {
             badges.appendChild(chip);
           }
         }
-        cache.countdown = null; this.countdown(AUTO_NEXT_SECONDS);
+        cache.countdown = null;
+        if ($('holdNextBtn')) {
+          $('holdNextBtn').hidden = !game.autoNext;
+          $('holdNextBtn').textContent = 'Hold';
+        }
+        if (game.autoNext) this.countdown(AUTO_NEXT_SECONDS);
+        else setText('countdown', $('lcCountdown'), 'Auto-advance paused');
+      } else if (scene === 'paused' && $('pauseStats') && p) {
+        const acc = p.stats ? ` · Accuracy ${p.stats.levelAccuracy}%` : '';
+        const best = p.levelBest ? ` · Best ${p.levelBest}` : '';
+        $('pauseStats').textContent = `Level ${p.level}: ${p.name} · Score ${p.score}/${p.target}${acc}${best}`;
       } else if (scene === 'gameOver') $('goReason').textContent = p.reason;
       else if (scene === 'victory') $('vicScore').textContent = `Final score: ${p.total}${p.newBest ? ' (New Best!)' : ` · Best: ${p.highScore}`}`;
       else if (scene === 'menu' && $('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
@@ -133,6 +143,13 @@ const actions = {
   restart: () => game.restartLevel(),
   menu: () => game.toMenu(),
   next: () => game.continueGame(),
+  holdNext: () => {
+    const held = game.toggleAutoNextHold();
+    const btn = $('holdNextBtn');
+    if (btn) btn.textContent = held ? 'Resume timer' : 'Hold';
+    const cd = $('lcCountdown');
+    if (cd) cd.textContent = held ? 'Timer paused' : `Next level in ${Math.max(0, Math.ceil(game.autoTimer))}s`;
+  },
   again: () => { sound.unlock(); game.startGame(); },
   mute: () => toggleMute(),
 };
