@@ -115,6 +115,7 @@ export class Game {
     this.recoil = 0; this.releasePower = 0; this.recoilTime = 0;
     this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
     this.ripples = [];
+    this.screenShake = 0;
     this.lastShot = null; this._curShot = null;
     this.shotHistory = [];
     if (this.showGhost === undefined) this.showGhost = true;
@@ -260,8 +261,10 @@ export class Game {
     if (hit.ring === 0 || hit.target.bonus) {
       this.spawnRipple(hit.x, hit.y, '#ffd23f', hit.target.r * 2.1, 0.7, 5);
       this.spawnRipple(hit.x, hit.y, '#fff7c2', hit.target.r * 1.35, 0.45, 3);
+      if (!this.reducedMotion) this.screenShake = hit.target.bonus ? 1 : 0.75;
     } else {
       this.spawnRipple(hit.x, hit.y, color, hit.target.r * 0.95, 0.4, 2.5);
+      if (!this.reducedMotion) this.screenShake = Math.max(this.screenShake, 0.18);
     }
     this.sound?.playHit?.(hit.ring, hit.target.bonus);
     this._afterShot();
@@ -384,6 +387,7 @@ export class Game {
       this.ripples[w++] = rp;
     }
     this.ripples.length = w;
+    if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 4);
     this.windFlash = Math.max(0, this.windFlash - dt * 1.4);
   }
 
@@ -416,6 +420,7 @@ export class Game {
       targetShakes: this.targetShakes, ripples: this.ripples, dragLine: this.dragLine,
       lastShot: this.showGhost && this.scene === 'playing' && !this.arrow ? this.lastShot : null,
       fine: !!(this.input && this.input.isFine && this.input.isFine()),
+      shake: this.reducedMotion ? 0 : this.screenShake,
     });
   }
 

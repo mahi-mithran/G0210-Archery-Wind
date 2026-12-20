@@ -21,6 +21,11 @@ export class Renderer {
   draw(v) {
     const c = this.ctx;
     c.clearRect(0, 0, W, H);
+    const sh = v.shake || 0;
+    const sx = sh > 0.01 ? Math.sin(v.clock * 73) * sh * 4.5 : 0;
+    const sy = sh > 0.01 ? Math.cos(v.clock * 61) * sh * 3.5 : 0;
+    c.save();
+    if (sx || sy) c.translate(sx, sy);
     sky(c, v.theme);
     scenery(c, v);
     ground(c, v);
@@ -66,6 +71,7 @@ export class Renderer {
       c.fillStyle = t.color; c.fillText(t.text, t.x, t.y);
     }
     c.globalAlpha = 1;
+    c.restore();
     if (v.dragLine) drawDragReticle(c, v.dragLine);
     windPanel(c, v);
     aimPanel(c, v);
