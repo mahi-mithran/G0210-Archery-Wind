@@ -12,7 +12,7 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 - **Headless flow tests (`tests/flow.test.js`):** 15 / 15 PASSED (physics, gusts, wind modes, scoring, full 6-level victory run, game over, 20 restarts, pause, keyboard charge, single rAF & dt cap, Input single-attach, renderer smoke test, 6/6 level winnability bots)
 - **Live browser smoke test (`index.html`):** PASSED (`errs: []`, menu visible, start works, Space fires arrow `8 -> 7`, Pause/Resume works)
 
-## Feature Checklist (11 / 25 Completed)
+## Feature Checklist (12 / 25 Completed)
 
 | # | Feature | Status | Commit | Tests | Pushed |
 |---|---|---|---|---|---|
@@ -26,8 +26,8 @@ Node.js is not installed on PATH in this environment; tests are executed using t
 | 08 | Wind strength meter bar and Beaufort label | Done | `e5758df` | PASS (static/flow/smoke) | Yes |
 | 09 | Mid-flight gust target indicator | Done | `5787831` | PASS (static/flow/smoke) | Yes |
 | 10 | Ambient theme weather particles | Done | `737f16c` | PASS (static/flow/smoke) | Yes |
-| 11 | Fine-aim indicator and bow angle arc ticks | Done | pending | PASS (static/flow/smoke) | pending |
-| 12 | Procedural Web Audio SFX and mute control | Pending | — | — | — |
+| 11 | Fine-aim indicator and bow angle arc ticks | Done | `ffc10ad` | PASS (static/flow/smoke) | Yes |
+| 12 | Procedural Web Audio SFX and mute control | Done | pending | PASS (static/flow/smoke) | pending |
 | 13 | Persistent high score and per-level bests | Pending | — | — | — |
 | 14 | Persisted game settings panel | Pending | — | — | — |
 | 15 | Round shot-history pips bar in HUD | Pending | — | — | — |

@@ -16,8 +16,8 @@ const RING_COLORS = ['#ffd23f', '#ff5d6c', '#4da3ff', '#c9d1d9', '#ffffff'];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export class Game {
-  constructor({ renderer = null, input = null, ui = null, rng = null, raf = null, caf = null } = {}) {
-    this.renderer = renderer; this.input = input; this.ui = ui;
+  constructor({ renderer = null, input = null, ui = null, sound = null, rng = null, raf = null, caf = null } = {}) {
+    this.renderer = renderer; this.input = input; this.ui = ui; this.sound = sound;
     this.rng = rng || createRng((Math.random() * 4294967296) >>> 0);
     this.raf = raf || ((cb) => globalThis.requestAnimationFrame(cb));
     this.caf = caf || ((id) => globalThis.cancelAnimationFrame && globalThis.cancelAnimationFrame(id));
@@ -173,6 +173,7 @@ export class Game {
     this.recoil = 1; this.releasePower = this.aim.power; this.recoilTime = 0;
     this.charging = false; this.dragging = false; this.dragLine = null;
     this.wind.beginFlight();
+    this.sound?.playRelease?.(this.aim.power);
     return true;
   }
 
@@ -221,6 +222,7 @@ export class Game {
     } else {
       this.spawnRipple(hit.x, hit.y, color, hit.target.r * 0.95, 0.4, 2.5);
     }
+    this.sound?.playHit?.(hit.ring, hit.target.bonus);
     this._afterShot();
   }
   _onMiss(a, ground) {
@@ -229,6 +231,7 @@ export class Game {
       this.floatText(clamp(a.x, 60, WORLD.W - 60), ground ? WORLD.GROUND_Y - 30 : 120, 'Miss', '#ff8a8a', 26);
       if (ground) this.burst(a.x, WORLD.GROUND_Y, '#b99a6b', 12, 110, 400);
     } else this.floatText(WORLD.W / 2, 120, 'Miss', '#ff8a8a', 26);
+    this.sound?.playMiss?.(ground);
     this._afterShot();
   }
   _afterShot() {
@@ -253,13 +256,15 @@ export class Game {
     };
     if (this.summary.last) {
       this.fwTimer = 0;
+      this.sound?.playVictory?.();
       this._setScene('victory', this.summary);
     } else {
       this.autoTimer = AUTO_NEXT_SECONDS;
+      this.sound?.playLevelComplete?.();
       this._setScene('levelComplete', this.summary);
     }
   }
-  _gameOver(reason) { this._setScene('gameOver', { reason, level: this.levelIndex + 1, total: this.totalScore }); }
+  _gameOver(reason) { this.sound?.playGameOver?.(); this._setScene('gameOver', { reason, level: this.levelIndex + 1, total: this.totalScore }); }
 
   /* ---------- feedback ---------- */
   _windEvents() {
@@ -269,6 +274,7 @@ export class Game {
         this.floatText(WORLD.W - 112, 96, `Wind ${windLabel(e.to)}`, '#9be7ff', 20);
       } else if (e.type === 'gust') {
         this.windFlash = 1;
+        this.sound?.playGust?.();
         this.floatText(WORLD.W - 112, 96, 'Gust!', '#ffd166', 24);
       }
     }

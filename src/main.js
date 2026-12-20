@@ -2,6 +2,7 @@
 import { Game, AUTO_NEXT_SECONDS } from './game.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
+import { Sound } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,25 +35,39 @@ function createUI() {
 const canvas = $('game');
 const renderer = new Renderer(canvas);
 const input = new Input();
+const sound = new Sound();
 const ui = createUI();
-const game = new Game({ renderer, input, ui });
+const game = new Game({ renderer, input, ui, sound });
+
+const muteBtn = $('muteBtn');
+function syncMuteBtn() {
+  if (!muteBtn) return;
+  const muted = sound.isMuted();
+  muteBtn.textContent = muted ? '\u{1F507}' : '\u{1F50A}';
+  muteBtn.setAttribute('aria-pressed', String(muted));
+  muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+}
+function toggleMute() { sound.toggleMute(); syncMuteBtn(); }
 
 input.attach(window, canvas, {
   pause: () => game.togglePause(),
-  chargeStart: () => game.beginCharge(),
+  chargeStart: () => { sound.unlock(); game.beginCharge(); },
   chargeRelease: () => game.releaseCharge(),
-  drag: (aim, final) => game.dragAim(aim, final),
+  drag: (aim, final) => { if (!final) sound.unlock(); game.dragAim(aim, final); },
+  mute: () => toggleMute(),
 });
 
 const actions = {
-  start: () => game.startGame(),
+  start: () => { sound.unlock(); game.startGame(); },
   pause: () => game.togglePause(),
   resume: () => game.togglePause(),
   restart: () => game.restartLevel(),
   menu: () => game.toMenu(),
   next: () => game.continueGame(),
-  again: () => game.startGame(),
+  again: () => { sound.unlock(); game.startGame(); },
+  mute: () => toggleMute(),
 };
+syncMuteBtn();
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn || btn.disabled) return;
