@@ -106,7 +106,11 @@ export class Input {
 
   _move(e) {
     if (!this.drag || e.pointerId !== this.drag.id) return;
-    this.drag.aim = dragToAim(this.drag.origin, this._logical(e));
+    const pt = this._logical(e);
+    const aim = dragToAim(this.drag.origin, pt);
+    aim.origin = this.drag.origin;
+    aim.point = pt;
+    this.drag.aim = aim;
     this.handlers.drag(this.drag.aim, false);
   }
 

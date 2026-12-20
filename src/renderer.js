@@ -63,6 +63,7 @@ export class Renderer {
       c.fillStyle = t.color; c.fillText(t.text, t.x, t.y);
     }
     c.globalAlpha = 1;
+    if (v.dragLine) drawDragReticle(c, v.dragLine);
     windPanel(c, v);
     aimPanel(c, v);
   }
@@ -323,6 +324,35 @@ function archer(c, v) {
     const tipX = handX + dx * 20, tipY = handY + dy * 20;
     drawArrow(c, tipX, tipY, Math.atan2(dy, dx), Math.hypot(tipX - P[0], tipY - P[1]));
   }
+}
+
+function drawDragReticle(c, dl) {
+  const ox = dl.origin.x, oy = dl.origin.y, px = dl.point.x, py = dl.point.y;
+  const col = dl.valid ? '#ffcf4a' : 'rgba(255,255,255,.5)';
+  c.save();
+  // Anchor ring
+  c.strokeStyle = col; c.lineWidth = 2;
+  c.beginPath(); c.arc(ox, oy, 14, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.arc(ox, oy, 3, 0, Math.PI * 2); c.fill();
+  // Pull vector line (dashed if supported)
+  if (c.setLineDash) c.setLineDash([6, 5]);
+  c.strokeStyle = dl.valid ? 'rgba(255,207,74,.85)' : 'rgba(255,255,255,.45)';
+  c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(ox, oy); c.lineTo(px, py); c.stroke();
+  if (c.setLineDash) c.setLineDash([]);
+  // Handle knob
+  c.fillStyle = dl.valid ? '#fff' : '#ccc';
+  c.beginPath(); c.arc(px, py, 7, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+  // Pill readout near anchor
+  const label = dl.valid ? `${dl.angle.toFixed(0)}\u00B0 \u00B7 ${(dl.power * 100).toFixed(0)}%` : 'Pull left';
+  const pw = 92, ph = 24;
+  const lx = clamp(ox - pw / 2, 8, W - pw - 8), ly = clamp(oy - 44, 8, GROUND_Y - ph - 4);
+  c.fillStyle = 'rgba(10,20,40,.78)'; rrect(c, lx, ly, pw, ph, 12); c.fill();
+  c.strokeStyle = col; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = '#fff'; c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'center';
+  c.fillText(label, lx + pw / 2, ly + 16);
+  c.restore();
 }
 
 /* ---------- canvas HUD panels ---------- */

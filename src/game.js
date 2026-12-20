@@ -66,7 +66,7 @@ export class Game {
     this.loadLevel(this.levelIndex + 1);
   }
   togglePause() {
-    if (this.scene === 'playing') { this.charging = false; this.dragging = false; this._setScene('paused'); }
+    if (this.scene === 'playing') { this.charging = false; this.dragging = false; this.dragLine = null; this._setScene('paused'); }
     else if (this.scene === 'paused') this._setScene('playing');
   }
   pause() { if (this.scene === 'playing') this.togglePause(); }
@@ -88,7 +88,7 @@ export class Game {
     this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
     this.ripples = [];
     this.aim = { angle: 35, power: 0.6 };
-    this.charging = false; this.dragging = false;
+    this.charging = false; this.dragging = false; this.dragLine = null;
     this.cooldown = 0.5; this.pending = null;
     this._guideKey = ''; this._guide = null;
   }
@@ -153,9 +153,14 @@ export class Game {
     this.shoot();
   }
   dragAim(aim, final) {
-    if (this.scene !== 'playing' || this.arrow) { this.dragging = false; return; }
+    if (this.scene !== 'playing' || this.arrow) { this.dragging = false; this.dragLine = null; return; }
     if (aim && aim.valid) { this.aim.angle = aim.angle; this.aim.power = aim.power; this.dragging = !final; }
-    if (final) { this.dragging = false; if (aim && aim.valid) this.shoot(); }
+    if (!final && aim && aim.origin && aim.point) {
+      this.dragLine = { origin: aim.origin, point: aim.point, valid: aim.valid, angle: aim.angle, power: aim.power };
+    } else {
+      this.dragLine = null;
+    }
+    if (final) { this.dragging = false; this.dragLine = null; if (aim && aim.valid) this.shoot(); }
   }
   shoot() {
     if (!this.canShoot()) return false;
@@ -163,7 +168,7 @@ export class Game {
     this.arrowsLeft--; this.shots++; this.flightAcc = 0;
     this.trail = [{ x: this.arrow.x, y: this.arrow.y, life: 0.55, max: 0.55 }]; this._trailStep = 0;
     this.recoil = 1; this.releasePower = this.aim.power; this.recoilTime = 0;
-    this.charging = false; this.dragging = false;
+    this.charging = false; this.dragging = false; this.dragLine = null;
     this.wind.beginFlight();
     return true;
   }
@@ -340,7 +345,7 @@ export class Game {
       guide: this._guidePath(), windSpeed: this.wind.speed, windFlash: this.windFlash,
       particles: this.particles, texts: this.texts, trail: this.trail,
       recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
-      targetShakes: this.targetShakes, ripples: this.ripples,
+      targetShakes: this.targetShakes, ripples: this.ripples, dragLine: this.dragLine,
     });
   }
 
