@@ -355,6 +355,7 @@ export class Game {
       recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
       targetShakes: this.targetShakes, ripples: this.ripples, dragLine: this.dragLine,
       lastShot: this.showGhost && this.scene === 'playing' && !this.arrow ? this.lastShot : null,
+      fine: !!(this.input && this.input.isFine && this.input.isFine()),
     });
   }
 

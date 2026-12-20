@@ -56,6 +56,10 @@ export class Input {
     };
   }
 
+  isFine() {
+    return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+  }
+
   _reset() {
     this.keys.clear();
     if (this.drag) { this.handlers.drag(null, true); this.drag = null; }

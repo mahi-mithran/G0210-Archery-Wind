@@ -39,6 +39,7 @@ export class Renderer {
     }
     if (v.lastShot) drawGhostArc(c, v.lastShot);
     if (v.guide) guide(c, v.guide);
+    if (v.scene === 'playing' && v.ready) drawAimArc(c, v.aim, !!v.fine);
     if (v.arrow) drawArrowShadow(c, v.arrow);
     if (v.trail && v.trail.length > 1) drawTrail(c, v.trail);
     archer(c, v);
@@ -305,6 +306,31 @@ function drawTarget(c, t, clock, dx = 0) {
   }
 }
 
+function drawAimArc(c, aim, fine) {
+  const rad = 74;
+  c.save();
+  const baseCol = fine ? 'rgba(143,211,255,.55)' : 'rgba(255,255,255,.22)';
+  c.strokeStyle = baseCol; c.lineWidth = fine ? 2 : 1.5;
+  c.beginPath();
+  c.arc(BOW_X, BOW_Y, rad, (-80 * Math.PI) / 180, (-5 * Math.PI) / 180);
+  c.stroke();
+  for (let deg = 15; deg <= 75; deg += 15) {
+    const r = (-deg * Math.PI) / 180;
+    const inner = deg % 30 === 0 ? rad - 7 : rad - 4;
+    c.beginPath();
+    c.moveTo(BOW_X + Math.cos(r) * inner, BOW_Y + Math.sin(r) * inner);
+    c.lineTo(BOW_X + Math.cos(r) * (rad + 2), BOW_Y + Math.sin(r) * (rad + 2));
+    c.stroke();
+  }
+  const ar = (-aim.angle * Math.PI) / 180;
+  c.strokeStyle = fine ? '#8fd3ff' : '#ffcf4a'; c.lineWidth = 2.5;
+  c.beginPath();
+  c.moveTo(BOW_X + Math.cos(ar) * (rad - 10), BOW_Y + Math.sin(ar) * (rad - 10));
+  c.lineTo(BOW_X + Math.cos(ar) * (rad + 8), BOW_Y + Math.sin(ar) * (rad + 8));
+  c.stroke();
+  c.restore();
+}
+
 function drawGhostArc(c, shot) {
   if (!shot || !shot.points || shot.points.length < 2) return;
   c.save();
@@ -489,5 +515,10 @@ function aimPanel(c, v) {
     c.beginPath(); c.moveTo(mx, y + 23); c.lineTo(mx, y + 39); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '600 10px system-ui, sans-serif'; c.textAlign = 'right';
     c.fillText(`LAST ${v.lastShot.angle.toFixed(0)}\u00B0`, x + w - 12, y + 18);
+  }
+  if (v.fine) {
+    c.fillStyle = '#8fd3ff'; rrect(c, x + w + 8, y + 11, 48, 24, 8); c.fill();
+    c.fillStyle = '#062038'; c.font = '800 11px system-ui, sans-serif'; c.textAlign = 'center';
+    c.fillText('FINE', x + w + 32, y + 27);
   }
 }
