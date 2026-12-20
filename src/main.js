@@ -4,6 +4,7 @@ import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { Sound } from './audio.js';
 import { Storage } from './storage.js';
+import { LEVELS } from './levels.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -50,7 +51,7 @@ function createUI() {
         $('pauseStats').textContent = `Level ${p.level}: ${p.name} · Score ${p.score}/${p.target}${acc}${best}`;
       } else if (scene === 'gameOver') $('goReason').textContent = p.reason;
       else if (scene === 'victory') $('vicScore').textContent = `Final score: ${p.total}${p.newBest ? ' (New Best!)' : ` · Best: ${p.highScore}`}`;
-      else if (scene === 'menu' && $('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
+      else if (scene === 'menu') renderMenuOverview();
       const focusEl = scene === 'menu' ? $('startBtn') : scene === 'paused' ? $('resumeBtn') : null;
       if (focusEl) focusEl.focus({ preventScroll: true });
       if (typeof resetRestartConfirm === 'function') resetRestartConfirm();
@@ -89,6 +90,30 @@ const sound = new Sound();
 const storage = new Storage();
 const ui = createUI();
 const game = new Game({ renderer, input, ui, sound, storage });
+
+const WIND_MODE_BADGE = { none: 'Calm', steady: 'Steady', shot: 'Shifts', gust: 'Gusts' };
+function renderMenuOverview() {
+  if ($('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
+  const box = $('menuLevels');
+  if (!box) return;
+  box.replaceChildren();
+  LEVELS.forEach((lv, i) => {
+    const best = storage.getLevelBest(i);
+    const pill = document.createElement('div');
+    pill.className = best > 0 ? 'lv-pill cleared' : 'lv-pill';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = `L${lv.id}`;
+    const w = document.createElement('span'); w.className = 'w';
+    const hasBonus = lv.targets.some((t) => t.bonus);
+    const hasMove = lv.targets.some((t) => t.move);
+    w.textContent = hasBonus ? 'Finale' : (hasMove ? 'Moving' : (WIND_MODE_BADGE[lv.wind.mode] || lv.wind.mode));
+    pill.append(n, w);
+    if (best > 0) {
+      const b = document.createElement('span'); b.className = 'b'; b.textContent = `${best} pts`;
+      pill.appendChild(b);
+    }
+    box.appendChild(pill);
+  });
+}
 
 const optSound = $('optSound');
 const optGhost = $('optGhost');
@@ -179,7 +204,7 @@ const actions = {
   mute: () => toggleMute(),
 };
 applySettings();
-if ($('menuBest')) $('menuBest').textContent = `Best score: ${storage.getHighScore()}`;
+renderMenuOverview();
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn || btn.disabled) return;
