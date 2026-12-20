@@ -45,6 +45,16 @@ export class Renderer {
       c.globalAlpha = clamp(p.life / p.max, 0, 1); c.fillStyle = p.color;
       c.beginPath(); c.arc(p.x, p.y, p.size, 0, Math.PI * 2); c.fill();
     }
+    if (v.ripples && v.ripples.length) {
+      for (const rp of v.ripples) {
+        const p = 1 - clamp(rp.life / rp.max, 0, 1);
+        const eased = 1 - (1 - p) * (1 - p);
+        c.globalAlpha = (1 - p) * 0.85;
+        c.strokeStyle = rp.color;
+        c.lineWidth = Math.max(1, rp.lineWidth * (1 - p * 0.7));
+        c.beginPath(); c.arc(rp.x, rp.y, 6 + rp.maxR * eased, 0, Math.PI * 2); c.stroke();
+      }
+    }
     c.globalAlpha = 1;
     for (const t of v.texts) {
       c.globalAlpha = clamp(t.life / Math.min(t.max, 0.6), 0, 1);

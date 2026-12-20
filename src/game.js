@@ -86,6 +86,7 @@ export class Game {
     this.trail = []; this._trailStep = 0;
     this.recoil = 0; this.releasePower = 0; this.recoilTime = 0;
     this.targetShakes = this.targets.map(() => ({ amp: 0, t: 0 }));
+    this.ripples = [];
     this.aim = { angle: 35, power: 0.6 };
     this.charging = false; this.dragging = false;
     this.cooldown = 0.5; this.pending = null;
@@ -203,6 +204,12 @@ export class Game {
     this.floatText(hit.x, hit.y - 34, `+${hit.points}`, color, hit.ring === 0 ? 40 : 30);
     this.floatText(hit.x, hit.y - 66, hit.target.bonus ? `BONUS x${hit.target.mult}!` : RING_NAMES[hit.ring], '#ffffff', 18);
     this.burst(hit.x, hit.y, color, hit.ring === 0 ? 34 : 18, 220);
+    if (hit.ring === 0 || hit.target.bonus) {
+      this.spawnRipple(hit.x, hit.y, '#ffd23f', hit.target.r * 2.1, 0.7, 5);
+      this.spawnRipple(hit.x, hit.y, '#fff7c2', hit.target.r * 1.35, 0.45, 3);
+    } else {
+      this.spawnRipple(hit.x, hit.y, color, hit.target.r * 0.95, 0.4, 2.5);
+    }
     this._afterShot();
   }
   _onMiss(a, ground) {
@@ -258,6 +265,10 @@ export class Game {
     if (this.texts.length > 30) this.texts.shift();
     this.texts.push({ x, y, text, color, size, life, max: life });
   }
+  spawnRipple(x, y, color, maxR, life = 0.55, lineWidth = 4) {
+    if (this.ripples.length >= 24) this.ripples.shift();
+    this.ripples.push({ x, y, color, maxR, life, max: life, lineWidth });
+  }
   burst(x, y, color, n = 16, speed = 200, grav = 500) {
     for (let i = 0; i < n && this.particles.length < MAX_PARTICLES; i++) {
       const ang = Math.random() * Math.PI * 2, s = speed * (0.3 + Math.random() * 0.7);
@@ -296,6 +307,12 @@ export class Game {
         sh.t += dt;
       }
     }
+    w = 0;
+    for (const rp of this.ripples) {
+      rp.life -= dt; if (rp.life <= 0) continue;
+      this.ripples[w++] = rp;
+    }
+    this.ripples.length = w;
     this.windFlash = Math.max(0, this.windFlash - dt * 1.4);
   }
 
@@ -323,7 +340,7 @@ export class Game {
       guide: this._guidePath(), windSpeed: this.wind.speed, windFlash: this.windFlash,
       particles: this.particles, texts: this.texts, trail: this.trail,
       recoil: this.recoil, releasePower: this.releasePower, recoilTime: this.recoilTime,
-      targetShakes: this.targetShakes,
+      targetShakes: this.targetShakes, ripples: this.ripples,
     });
   }
 
